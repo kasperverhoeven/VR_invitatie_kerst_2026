@@ -3,11 +3,11 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
-  <title>TOP SECRET – The Park VR Antwerp | 360° Christmas Mission</title>
+  <title>TOP SECRET – The Park VR Antwerp | 360° Christmas Mission v5.3</title>
   <!-- Tailwind CSS for responsive HUD styling -->
   <script src="https://cdn.tailwindcss.com"></script>
-  <!-- Three.js r128 from CDN -->
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+  <!-- Three.js r160 from CDN -->
+  <script src="https://unpkg.com/three@0.160.0/build/three.min.js"></script>
   <style>
     @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&family=Share+Tech+Mono&display=swap');
 
@@ -29,7 +29,7 @@
     /* Stereoscopic SBS center divider */
     #vr-divider {
       position: fixed; top: 0; bottom: 0; left: 50%;
-      width: 2px; background: rgba(255, 255, 255, 0.3);
+      width: 2px; background: rgba(255, 255, 255, 0.35);
       transform: translateX(-50%); z-index: 15;
       pointer-events: none; display: none;
       box-shadow: 0 0 8px rgba(0, 0, 0, 0.9);
@@ -77,15 +77,15 @@
     /* Subtle tactical vignette inside VR panes */
     .vignette {
       position: absolute; inset: 0; pointer-events: none;
-      background: radial-gradient(circle at center, transparent 58%, rgba(0, 0, 0, 0.55) 100%);
+      background: radial-gradient(circle at center, transparent 58%, rgba(0, 0, 0, 0.52) 100%);
     }
 
     /* Holographic Briefing / Countdown / Invitation Card */
     .holo-card {
       pointer-events: auto;
       background: linear-gradient(155deg, rgba(6, 20, 16, 0.94), rgba(10, 18, 28, 0.96));
-      border: 1px solid rgba(234, 179, 8, 0.62);
-      box-shadow: 0 0 36px rgba(16, 185, 129, 0.22), inset 0 0 24px rgba(234, 179, 8, 0.08);
+      border: 1px solid rgba(234, 179, 8, 0.65);
+      box-shadow: 0 0 36px rgba(16, 185, 129, 0.24), inset 0 0 24px rgba(234, 179, 8, 0.08);
       backdrop-filter: blur(8px);
       border-radius: 14px;
       max-width: 92%;
@@ -160,7 +160,7 @@
       <div class="vignette"></div>
       <div class="reticle-wrap" id="reticle-left" style="opacity:0;">
         <svg class="gaze-ring" viewBox="0 0 60 60">
-          <circle cx="30" cy="30" r="25" stroke="rgba(255,255,255,0.2)" />
+          <circle cx="30" cy="30" r="25" stroke="rgba(255,255,255,0.22)" />
           <circle class="gaze-progress" cx="30" cy="30" r="25" stroke="#facc15" stroke-dasharray="157.1" stroke-dashoffset="157.1" />
         </svg>
         <div class="reticle-dot"></div>
@@ -175,7 +175,7 @@
       <div class="vignette"></div>
       <div class="reticle-wrap" id="reticle-right" style="opacity:0;">
         <svg class="gaze-ring" viewBox="0 0 60 60">
-          <circle cx="30" cy="30" r="25" stroke="rgba(255,255,255,0.2)" />
+          <circle cx="30" cy="30" r="25" stroke="rgba(255,255,255,0.22)" />
           <circle class="gaze-progress" cx="30" cy="30" r="25" stroke="#facc15" stroke-dasharray="157.1" stroke-dashoffset="157.1" />
         </svg>
         <div class="reticle-dot"></div>
@@ -220,7 +220,7 @@
   </div>
 
   <!-- Settings & Gyro Diagnostics Drawer -->
-  <div id="settings-drawer" class="hidden fixed top-14 right-2 z-40 w-80 max-w-[94vw] max-h-[82vh] overflow-y-auto rounded-xl bg-slate-950/95 border border-yellow-500/45 backdrop-blur-xl p-4 shadow-2xl">
+  <div id="settings-drawer" class="hidden fixed top-14 right-2 z-50 w-80 max-w-[94vw] max-h-[82vh] overflow-y-auto rounded-xl bg-slate-950/95 border border-yellow-500/45 backdrop-blur-xl p-4 shadow-2xl">
     <div class="flex items-center justify-between mb-3">
       <span class="font-mono-tech text-xs text-yellow-400 tracking-wider font-bold">VR, VOICE & TARGETS</span>
       <button id="btn-close-settings" data-gaze-action="close-settings" class="gaze-btn text-slate-400 hover:text-white text-sm px-2 py-0.5 rounded cursor-pointer">
@@ -293,10 +293,10 @@
   </div>
 
   <!-- START SCREEN MODAL -->
-  <div id="start-screen" class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-gradient-to-b from-slate-950/75 via-emerald-950/70 to-slate-950/85 backdrop-blur-sm">
+  <div id="start-screen" class="fixed inset-0 z-40 flex items-center justify-center p-4 bg-gradient-to-b from-slate-950/75 via-emerald-950/70 to-slate-950/85 backdrop-blur-sm">
     <div class="w-full max-w-md rounded-2xl bg-slate-950/92 border border-yellow-500/50 p-6 shadow-2xl pulse-tactical text-center">
       <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-red-900/60 border border-red-500/50 text-red-200 text-[11px] font-mono-tech tracking-widest mb-3">
-        <span>★</span> TOP SECRET – CHRISTMAS OPERATION <span class="text-yellow-300">v5.2</span> <span>★</span>
+        <span>★</span> TOP SECRET – CHRISTMAS OPERATION <span class="text-yellow-300 font-bold">v5.3</span> <span>★</span>
       </div>
       <h1 class="text-2xl sm:text-3xl font-extrabold text-transparent bg-clip-text bg-gradient-to-r from-yellow-300 via-amber-200 to-emerald-300 tracking-tight mb-1">
         THE PARK VR ANTWERP
@@ -325,6 +325,15 @@
         <span class="gaze-fill"></span><span class="relative z-10">▶ START MISSION (SBS VR)</span>
       </button>
 
+      <div class="grid grid-cols-2 gap-2 mb-3">
+        <button id="btn-start-gyro" data-gaze-action="enable-gyro" class="gaze-btn py-2 rounded-lg bg-slate-800/90 hover:bg-slate-700 border border-emerald-500/50 text-emerald-200 text-xs font-semibold cursor-pointer">
+          <span class="gaze-fill"></span><span class="relative z-10">Enable Gyro</span>
+        </button>
+        <button id="btn-start-settings" data-gaze-action="settings" class="gaze-btn py-2 rounded-lg bg-slate-800/90 hover:bg-slate-700 border border-slate-600 text-slate-200 text-xs font-semibold cursor-pointer">
+          <span class="gaze-fill"></span><span class="relative z-10">⚙️ Settings</span>
+        </button>
+      </div>
+
       <div class="flex gap-2 justify-center text-[11px] text-slate-400 font-mono-tech">
         <span>⏱ 20s Countdown</span>
         <span>•</span>
@@ -345,7 +354,7 @@
       const DEFAULT_SCHEDULE = 'To be decided in mutual agreement';
 
       // =========================================================================
-      // 1. STATE, URL PARAMETERS & ENVIRONMENT DIAGNOSTICS
+      // 1. STATE, URL PARAMETERS & DOM REFERENCES
       // =========================================================================
       const urlParams = new URLSearchParams(window.location.search);
       const state = {
@@ -364,7 +373,6 @@
         lon: 0,
         lat: 0,
         yawOffset: 0,
-        // Unified gaze dwell state (shared by 3D targets AND all DOM buttons)
         gazeKey: null,
         gazeTime: 0,
         gazeDuration: 1.5,
@@ -372,7 +380,6 @@
         countdownRemaining: 20
       };
 
-      // DOM refs
       const canvas = document.getElementById('vr-canvas');
       const startScreen = document.getElementById('start-screen');
       const envWarning = document.getElementById('env-warning');
@@ -422,7 +429,6 @@
       }
       checkEnvironmentDiagnostics();
 
-      // Sync date/time inputs
       startDateInput.value = state.date;
       startTimeInput.value = state.time;
       cfgDateInput.value = state.date;
@@ -454,13 +460,195 @@
 
       function applyVrModeUI() {
         document.body.classList.toggle('vr-active', state.vrMode);
-        btnVrToggle.querySelector('span:last-child').textContent = state.vrMode ? 'SINGLE VIEW' : 'DOUBLE VR';
+        const label = btnVrToggle.querySelector('span:last-child');
+        if (label) label.textContent = state.vrMode ? 'SINGLE VIEW' : 'DOUBLE VR';
         btnVrToggle.classList.toggle('bg-red-700/90', state.vrMode);
         btnVrToggle.classList.toggle('bg-emerald-700/90', !state.vrMode);
       }
 
       // =========================================================================
-      // 7. HEAD TRACKING (iOS GYRO + MOTION FALLBACK + 1.5s WATCHDOG + TOUCH/MOUSE)
+      // 2. WEB AUDIO SYNTHESIS & MILITARY VOICE-OVER (TTS)
+      // =========================================================================
+      let audioCtx = null;
+      function ensureAudio() {
+        try {
+          if (!audioCtx) {
+            const Ctx = window.AudioContext || window.webkitAudioContext;
+            if (Ctx) audioCtx = new Ctx();
+          }
+          if (audioCtx && audioCtx.state === 'suspended') {
+            audioCtx.resume().catch(() => {});
+          }
+        } catch (e) { /* Ignore audio init errors */ }
+      }
+
+      function playRadioBeep() {
+        if (state.muted || !state.radioFilter || !audioCtx) return;
+        try {
+          const now = audioCtx.currentTime;
+          const osc = audioCtx.createOscillator();
+          const gain = audioCtx.createGain();
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(1400, now);
+          osc.frequency.setValueAtTime(1900, now + 0.05);
+          gain.gain.setValueAtTime(0.08, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.12);
+          osc.connect(gain);
+          gain.connect(audioCtx.destination);
+          osc.start(now);
+          osc.stop(now + 0.13);
+        } catch (e) { /* Ignore */ }
+      }
+
+      function speakMilitary(text) {
+        if (state.muted) return;
+        playRadioBeep();
+        if (!('speechSynthesis' in window)) return;
+        try {
+          window.speechSynthesis.cancel();
+          const utter = new SpeechSynthesisUtterance(text);
+          utter.rate = 0.94;
+          utter.pitch = 0.72;
+          utter.volume = 1.0;
+          const voices = window.speechSynthesis.getVoices();
+          const enVoice = voices.find(v => /^en(-|_)(GB|US)/i.test(v.lang) && /male|daniel|david|mark|alex|fred/i.test(v.name))
+            || voices.find(v => /^en/i.test(v.lang));
+          if (enVoice) utter.voice = enVoice;
+          window.speechSynthesis.speak(utter);
+        } catch (e) { /* Ignore TTS errors */ }
+      }
+
+      function getFullInvitationSpeech() {
+        return `TOP SECRET – MILITARY OPERATION. MISSION: THE PARK VR ANTWERP. Dear Recruit, This Christmas, you have been selected for a very special mission. Your assignment: enter the virtual battlefield, grab your equipment and prove your shooting skills. LOCATION: The Park VR Antwerp, Zuidkaai, Antwerp. DATE: ${state.date}. TIME: ${state.time}. OBJECTIVE: Survive, shoot and have fun! MISSION STATUS: ACCEPTED. Merry Christmas, soldier. Your mission starts soon!`;
+      }
+
+      function readCurrentPhaseAloud() {
+        if (state.scenePhase === 'COUNTDOWN') {
+          speakMilitary('Insert your phone into your VR headset, recruit. Preparation countdown active.');
+        } else if (state.scenePhase === 'RECRUITMENT') {
+          speakMilitary('Attention, recruit. We have a special assignment for you this Christmas.');
+        } else if (state.scenePhase === 'MISSION') {
+          speakMilitary('Training range active. Clear all five family member targets: Erik, Kasper, Viktor, An-Katrien, and Oliver.');
+        } else if (state.scenePhase === 'INVITATION') {
+          speakMilitary(getFullInvitationSpeech());
+        } else {
+          speakMilitary('Press Start Mission to begin your twenty-second preparation countdown in stereoscopic VR.');
+        }
+      }
+
+      function playGunshot() {
+        if (state.muted || !audioCtx) return;
+        try {
+          const now = audioCtx.currentTime;
+          const bufferSize = Math.floor(audioCtx.sampleRate * 0.18);
+          const buffer = audioCtx.createBuffer(1, bufferSize, audioCtx.sampleRate);
+          const data = buffer.getChannelData(0);
+          for (let i = 0; i < bufferSize; i++) {
+            data[i] = (Math.random() * 2 - 1) * Math.exp(-i / (bufferSize * 0.22));
+          }
+          const noise = audioCtx.createBufferSource();
+          noise.buffer = buffer;
+          const filter = audioCtx.createBiquadFilter();
+          filter.type = 'lowpass';
+          filter.frequency.setValueAtTime(1800, now);
+          filter.frequency.exponentialRampToValueAtTime(180, now + 0.16);
+          const gain = audioCtx.createGain();
+          gain.gain.setValueAtTime(0.45, now);
+          gain.gain.exponentialRampToValueAtTime(0.01, now + 0.18);
+          noise.connect(filter);
+          filter.connect(gain);
+          gain.connect(audioCtx.destination);
+          noise.start(now);
+        } catch (e) { /* Ignore */ }
+      }
+
+      function playTargetPing() {
+        if (state.muted || !audioCtx) return;
+        try {
+          const now = audioCtx.currentTime;
+          const osc = audioCtx.createOscillator();
+          const gain = audioCtx.createGain();
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(980, now);
+          osc.frequency.exponentialRampToValueAtTime(1480, now + 0.08);
+          gain.gain.setValueAtTime(0.25, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.35);
+          osc.connect(gain);
+          gain.connect(audioCtx.destination);
+          osc.start(now);
+          osc.stop(now + 0.36);
+        } catch (e) { /* Ignore */ }
+      }
+
+      function playAlarmShift() {
+        if (state.muted || !audioCtx) return;
+        try {
+          const now = audioCtx.currentTime;
+          const osc = audioCtx.createOscillator();
+          const gain = audioCtx.createGain();
+          osc.type = 'sawtooth';
+          osc.frequency.setValueAtTime(180, now);
+          osc.frequency.linearRampToValueAtTime(280, now + 0.35);
+          osc.frequency.linearRampToValueAtTime(160, now + 0.7);
+          gain.gain.setValueAtTime(0.06, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.75);
+          osc.connect(gain);
+          gain.connect(audioCtx.destination);
+          osc.start(now);
+          osc.stop(now + 0.76);
+        } catch (e) { /* Ignore */ }
+      }
+
+      function playVictoryChime() {
+        if (state.muted || !audioCtx) return;
+        try {
+          const now = audioCtx.currentTime;
+          [523.25, 659.25, 783.99, 1046.5].forEach((freq, idx) => {
+            const osc = audioCtx.createOscillator();
+            const gain = audioCtx.createGain();
+            osc.type = 'triangle';
+            osc.frequency.setValueAtTime(freq, now + idx * 0.12);
+            gain.gain.setValueAtTime(0.18, now + idx * 0.12);
+            gain.gain.exponentialRampToValueAtTime(0.001, now + idx * 0.12 + 0.65);
+            osc.connect(gain);
+            gain.connect(audioCtx.destination);
+            osc.start(now + idx * 0.12);
+            osc.stop(now + idx * 0.12 + 0.7);
+          });
+        } catch (e) { /* Ignore */ }
+      }
+
+      function playCountdownTick(isUrgent, isGo) {
+        if (state.muted || !audioCtx) return;
+        try {
+          const now = audioCtx.currentTime;
+          const osc = audioCtx.createOscillator();
+          const gain = audioCtx.createGain();
+          if (isGo) {
+            osc.type = 'triangle';
+            osc.frequency.setValueAtTime(880, now);
+            osc.frequency.setValueAtTime(1320, now + 0.12);
+            gain.gain.setValueAtTime(0.26, now);
+            gain.gain.exponentialRampToValueAtTime(0.001, now + 0.45);
+            osc.connect(gain);
+            gain.connect(audioCtx.destination);
+            osc.start(now);
+            osc.stop(now + 0.46);
+          } else {
+            osc.type = 'sine';
+            osc.frequency.setValueAtTime(isUrgent ? 1120 : 680, now);
+            gain.gain.setValueAtTime(isUrgent ? 0.22 : 0.09, now);
+            gain.gain.exponentialRampToValueAtTime(0.001, now + (isUrgent ? 0.18 : 0.07));
+            osc.connect(gain);
+            gain.connect(audioCtx.destination);
+            osc.start(now);
+            osc.stop(now + (isUrgent ? 0.19 : 0.08));
+          }
+        } catch (e) { /* Ignore */ }
+      }
+
+      // =========================================================================
+      // 3. HEAD TRACKING (SYNC iOS PERMISSION + WATCHDOG + MOTION + DRAG)
       // =========================================================================
       const deviceQuat = new THREE.Quaternion();
       const zee = new THREE.Vector3(0, 0, 1);
@@ -512,7 +700,6 @@
       let lastMotionTs = 0;
       function handleDeviceMotion(e) {
         if (!e.rotationRate) return;
-        // Only integrate motion fallback if deviceorientation hasn't yielded values recently
         if (state.gyroMode === 'orientation' && performance.now() - state.lastOrientationTs < 1500) return;
         const now = performance.now();
         const dt = lastMotionTs ? Math.min((now - lastMotionTs) / 1000, 0.05) : 0.016;
@@ -534,7 +721,6 @@
         state.listenersAttached = true;
         window.addEventListener('deviceorientation', handleDeviceOrientation, true);
         window.addEventListener('devicemotion', handleDeviceMotion, true);
-        // 1.5-second watchdog: if deviceorientation never yields non-null alpha/beta/gamma
         if (sensorWatchdogTimer) clearTimeout(sensorWatchdogTimer);
         sensorWatchdogTimer = setTimeout(() => {
           if (state.lastOrientationTs === 0 && state.gyroMode === 'none') {
@@ -550,7 +736,7 @@
           const needsMotionPerm = typeof DeviceMotionEvent !== 'undefined' && typeof DeviceMotionEvent.requestPermission === 'function';
 
           if (needsOrientPerm) {
-            // Must be called synchronously inside the user gesture click handler
+            // Synchronously invoked inside the click gesture for iOS 13+ Safari
             const pOrient = DeviceOrientationEvent.requestPermission();
             const pMotion = needsMotionPerm ? DeviceMotionEvent.requestPermission().catch(() => 'denied') : Promise.resolve('granted');
 
@@ -580,109 +766,8 @@
         }
       }
 
-      function playGunshot() {
-        if (state.muted || !audioCtx) return;
-        const now = audioCtx.currentTime;
-        const bufferSize = Math.floor(audioCtx.sampleRate * 0.18);
-        const buffer = audioCtx.createBuffer(1, bufferSize, audioCtx.sampleRate);
-        const data = buffer.getChannelData(0);
-        for (let i = 0; i < bufferSize; i++) {
-          data[i] = (Math.random() * 2 - 1) * Math.exp(-i / (bufferSize * 0.22));
-        }
-        const noise = audioCtx.createBufferSource();
-        noise.buffer = buffer;
-        const filter = audioCtx.createBiquadFilter();
-        filter.type = 'lowpass';
-        filter.frequency.setValueAtTime(1800, now);
-        filter.frequency.exponentialRampToValueAtTime(180, now + 0.16);
-        const gain = audioCtx.createGain();
-        gain.gain.setValueAtTime(0.45, now);
-        gain.gain.exponentialRampToValueAtTime(0.01, now + 0.18);
-        noise.connect(filter);
-        filter.connect(gain);
-        gain.connect(audioCtx.destination);
-        noise.start(now);
-      }
-
-      function playTargetPing() {
-        if (state.muted || !audioCtx) return;
-        const now = audioCtx.currentTime;
-        const osc = audioCtx.createOscillator();
-        const gain = audioCtx.createGain();
-        osc.type = 'sine';
-        osc.frequency.setValueAtTime(980, now);
-        osc.frequency.exponentialRampToValueAtTime(1480, now + 0.08);
-        gain.gain.setValueAtTime(0.25, now);
-        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.35);
-        osc.connect(gain);
-        gain.connect(audioCtx.destination);
-        osc.start(now);
-        osc.stop(now + 0.36);
-      }
-
-      function playAlarmShift() {
-        if (state.muted || !audioCtx) return;
-        const now = audioCtx.currentTime;
-        const osc = audioCtx.createOscillator();
-        const gain = audioCtx.createGain();
-        osc.type = 'sawtooth';
-        osc.frequency.setValueAtTime(180, now);
-        osc.frequency.linearRampToValueAtTime(280, now + 0.35);
-        osc.frequency.linearRampToValueAtTime(160, now + 0.7);
-        gain.gain.setValueAtTime(0.06, now);
-        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.75);
-        osc.connect(gain);
-        gain.connect(audioCtx.destination);
-        osc.start(now);
-        osc.stop(now + 0.76);
-      }
-
-      function playVictoryChime() {
-        if (state.muted || !audioCtx) return;
-        const now = audioCtx.currentTime;
-        [523.25, 659.25, 783.99, 1046.5].forEach((freq, idx) => {
-          const osc = audioCtx.createOscillator();
-          const gain = audioCtx.createGain();
-          osc.type = 'triangle';
-          osc.frequency.setValueAtTime(freq, now + idx * 0.12);
-          gain.gain.setValueAtTime(0.18, now + idx * 0.12);
-          gain.gain.exponentialRampToValueAtTime(0.001, now + idx * 0.12 + 0.65);
-          osc.connect(gain);
-          gain.connect(audioCtx.destination);
-          osc.start(now + idx * 0.12);
-          osc.stop(now + idx * 0.12 + 0.7);
-        });
-      }
-
-      function playCountdownTick(isUrgent, isGo) {
-        if (state.muted || !audioCtx) return;
-        const now = audioCtx.currentTime;
-        const osc = audioCtx.createOscillator();
-        const gain = audioCtx.createGain();
-        if (isGo) {
-          osc.type = 'triangle';
-          osc.frequency.setValueAtTime(880, now);
-          osc.frequency.setValueAtTime(1320, now + 0.12);
-          gain.gain.setValueAtTime(0.26, now);
-          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.45);
-          osc.connect(gain);
-          gain.connect(audioCtx.destination);
-          osc.start(now);
-          osc.stop(now + 0.46);
-        } else {
-          osc.type = 'sine';
-          osc.frequency.setValueAtTime(isUrgent ? 1120 : 680, now);
-          gain.gain.setValueAtTime(isUrgent ? 0.22 : 0.09, now);
-          gain.gain.exponentialRampToValueAtTime(0.001, now + (isUrgent ? 0.18 : 0.07));
-          osc.connect(gain);
-          gain.connect(audioCtx.destination);
-          osc.start(now);
-          osc.stop(now + (isUrgent ? 0.19 : 0.08));
-        }
-      }
-
       // =========================================================================
-      // 3. THREE.JS SCENE & STEREO CAMERA (THREE.StereoCamera)
+      // 4. THREE.JS SCENE, RENDERER & STEREO CAMERA
       // =========================================================================
       const scene = new THREE.Scene();
       scene.background = new THREE.Color(0x0b1628);
@@ -700,17 +785,15 @@
       renderer.setSize(window.innerWidth, window.innerHeight);
       renderer.shadowMap.enabled = true;
       renderer.shadowMap.type = THREE.PCFSoftShadowMap;
-      renderer.outputEncoding = THREE.sRGBEncoding;
+      renderer.outputColorSpace = THREE.SRGBColorSpace;
 
       const raycaster = new THREE.Raycaster();
       const centerNDC = new THREE.Vector2(0, 0);
 
-      // =========================================================================
-      // 4. LIGHTING
-      // =========================================================================
-      scene.add(new THREE.HemisphereLight(0x88b4e8, 0x1a2820, 0.65));
+      // Lighting
+      scene.add(new THREE.HemisphereLight(0x88b4e8, 0x1a2820, 0.72));
 
-      const moonLight = new THREE.DirectionalLight(0xc8dcff, 0.75);
+      const moonLight = new THREE.DirectionalLight(0xc8dcff, 0.85);
       moonLight.position.set(22, 36, -18);
       moonLight.castShadow = true;
       moonLight.shadow.mapSize.width = 1024;
@@ -730,9 +813,7 @@
         spotLights.push({ light: sLight, target: targetObj, phase: i * 2.1 });
       });
 
-      // =========================================================================
-      // 5. SNOWY CHRISTMAS PARK ENVIRONMENT
-      // =========================================================================
+      // Stars & Snowy Park Ground
       const starGeo = new THREE.BufferGeometry();
       const starCount = 600;
       const starPos = new Float32Array(starCount * 3);
@@ -764,7 +845,7 @@
         scene.add(stone);
       }
 
-      // Park lampposts with warm glowing bulbs
+      // Lampposts
       const lampPostMat = new THREE.MeshStandardMaterial({ color: 0x1e293b, metalness: 0.6, roughness: 0.4 });
       const lampBulbMat = new THREE.MeshBasicMaterial({ color: 0xffe4a0 });
       [[-3.6, -5], [3.6, -11], [-3.8, 6], [3.8, 12]].forEach(([x, z]) => {
@@ -774,11 +855,12 @@
         const globe = new THREE.Mesh(new THREE.SphereGeometry(0.24, 12, 12), lampBulbMat);
         globe.position.set(x, 3.7, z);
         scene.add(globe);
-        const pt = new THREE.PointLight(0xffd280, 0.7, 11);
+        const pt = new THREE.PointLight(0xffd280, 0.75, 12);
         pt.position.set(x, 3.5, z);
         scene.add(pt);
       });
 
+      // Pine Trees with Christmas String Lights
       const bulbColors = [0xff4444, 0xffd166, 0x22c55e, 0x60a5fa];
       const stringBulbMeshes = [];
       function createPineTree(x, z, scale) {
@@ -817,6 +899,7 @@
         [-22, 12, 1.25], [22, 11, 1.35], [0, 22, 1.25]
       ].forEach(([x, z, s]) => createPineTree(x, z, s));
 
+      // Distant city skyline
       const skylineMat = new THREE.MeshBasicMaterial({ color: 0x0f172a });
       for (let i = 0; i < 36; i++) {
         const ang = (i / 36) * Math.PI * 2;
@@ -829,6 +912,7 @@
         scene.add(bldg);
       }
 
+      // Falling snow
       const snowCount = 650;
       const snowGeo = new THREE.BufferGeometry();
       const snowPositions = new Float32Array(snowCount * 3);
@@ -841,7 +925,7 @@
       scene.add(new THREE.Points(snowGeo, new THREE.PointsMaterial({ color: 0xf8fafc, size: 0.14, transparent: true, opacity: 0.85 })));
 
       // =========================================================================
-      // 6. SCENE 2 MILITARY ZONE & 5 INDIVIDUAL FAMILY-MEMBER TARGET PORTRAITS
+      // 5. MILITARY ZONE & 5 NAMED FAMILY-MEMBER CHRISTMAS TARGETS
       // =========================================================================
       const militaryGroup = new THREE.Group();
       militaryGroup.position.y = -4.5;
@@ -865,7 +949,6 @@
       addSandbagWall(3.8, -6.2, -0.28);
       addSandbagWall(0, 7.2, Math.PI);
 
-      // Military crates
       const crateMat = new THREE.MeshStandardMaterial({ color: 0x3b4d36, roughness: 0.85 });
       [[-5.0, -5.0, 0.4], [5.2, -4.6, -0.35]].forEach(([x, z, ry]) => {
         const crate = new THREE.Mesh(new THREE.BoxGeometry(1.1, 0.85, 0.85), crateMat);
@@ -884,8 +967,6 @@
         militaryGroup.add(bulb);
       });
 
-      // Exact individual portrait crop definitions for IMG_5410.jpg (left-to-right: 5 family members)
-      // Coordinates are normalized [x, y, width, height] inside the original photo
       const FAMILY_MEMBERS = [
         {
           id: 1,
@@ -893,46 +974,46 @@
           name: 'ERIK',
           outfit: 'Santa Hat • Red Scarf • Holly Badge',
           crop: { x: 0.22, y: 0.26, w: 0.16, h: 0.40 },
-          colors: { bg: '#7f1d1d', jacket: '#b91c1c', shirt: '#f8fafc', hat: 'santa', skin: '#e6b89c', glasses: true, scarf: '#15803d', holly: true }
+          colors: { bg: '#7f1d1d', jacket: '#b91c1c', hat: 'santa', skin: '#e6b89c', glasses: true, scarf: '#dc2626', holly: true }
         },
         {
           id: 2,
           code: 'TARGET #2',
           name: 'KASPER',
-          outfit: 'Elf Hat • Snowflake Sweater',
+          outfit: 'Green Elf Hat • Striped Scarf • Lights',
           crop: { x: 0.34, y: 0.30, w: 0.14, h: 0.36 },
-          colors: { bg: '#14532d', jacket: '#b91c1c', shirt: '#15803d', hat: 'elf', skin: '#e6b89c', glasses: true, snowflakes: true }
+          colors: { bg: '#14532d', jacket: '#15803d', hat: 'elf', skin: '#e6b89c', glasses: true, scarf: 'striped', lights: true }
         },
         {
           id: 3,
           code: 'TARGET #3',
           name: 'VIKTOR',
-          outfit: 'Reindeer Antlers • Red Scarf',
+          outfit: 'Reindeer Antlers • Red Nose • Cozy Scarf',
           crop: { x: 0.44, y: 0.25, w: 0.15, h: 0.38 },
-          colors: { bg: '#172554', jacket: '#1e3a8a', shirt: '#facc15', hat: 'antlers', skin: '#e6b89c', glasses: false, scarf: '#dc2626', rudolph: true }
+          colors: { bg: '#172554', jacket: '#78350f', hat: 'antlers', skin: '#e6b89c', glasses: false, scarf: '#dc2626', rudolph: true }
         },
         {
           id: 4,
           code: 'TARGET #4',
           name: 'AN-KATRIEN',
-          outfit: 'Santa Hat • Green/Red Sweater',
+          outfit: 'Santa Hat • Festive Collar • Holly',
           crop: { x: 0.52, y: 0.31, w: 0.14, h: 0.38 },
-          colors: { bg: '#14532d', jacket: '#15803d', shirt: '#dc2626', hat: 'santa-sparkle', skin: '#e6b89c', glasses: true, striped: true, baubles: true }
+          colors: { bg: '#14532d', jacket: '#dc2626', hat: 'santa-sparkle', skin: '#e6b89c', glasses: true, collar: true, holly: true }
         },
         {
           id: 5,
           code: 'TARGET #5',
           name: 'OLIVER',
-          outfit: 'Candy-Cane Beanie • X-Mas Hoodie',
+          outfit: 'Candy-Cane Beanie • Green Scarf • Sparkles',
           crop: { x: 0.61, y: 0.30, w: 0.15, h: 0.40 },
-          colors: { bg: '#7f1d1d', jacket: '#15803d', shirt: '#dc2626', hat: 'candycane', skin: '#e6b89c', glasses: true, lights: true }
+          colors: { bg: '#7f1d1d', jacket: '#15803d', hat: 'candycane', skin: '#e6b89c', glasses: true, scarf: '#16a34a', sparkles: true }
         }
       ];
 
       function drawFestiveOverlay(ctx, member, frameX, frameY, frameW, frameH) {
         const cx = frameX + frameW / 2;
         ctx.save();
-        // Twinkling Christmas border lights around the portrait frame
+        // Twinkling Christmas border lights
         const lightCols = ['#ef4444', '#22c55e', '#facc15', '#38bdf8'];
         for (let i = 0; i <= 8; i++) {
           const lx = frameX + (i / 8) * frameW;
@@ -941,7 +1022,6 @@
           ctx.fillStyle = lightCols[(i + 2) % lightCols.length];
           ctx.beginPath(); ctx.arc(lx, frameY + frameH - 6, 4.5, 0, Math.PI * 2); ctx.fill();
         }
-        // Subtle head/shoulder festive hat & accessory overlay
         const hat = member.colors.hat;
         if (hat === 'santa' || hat === 'santa-sparkle') {
           ctx.fillStyle = '#dc2626';
@@ -951,10 +1031,8 @@
           ctx.lineTo(cx + 52, frameY + 86);
           ctx.closePath();
           ctx.fill();
-          // White fluffy brim
           ctx.fillStyle = '#f8fafc';
           ctx.beginPath(); ctx.roundRect(cx - 58, frameY + 78, 116, 18, 9); ctx.fill();
-          // Pom-pom
           ctx.beginPath(); ctx.arc(cx + 70, frameY + 74, 11, 0, Math.PI * 2); ctx.fill();
           if (hat === 'santa-sparkle') {
             ctx.fillStyle = '#facc15';
@@ -982,7 +1060,6 @@
           ctx.beginPath(); ctx.moveTo(cx - 48, frameY + 52); ctx.lineTo(cx - 30, frameY + 38); ctx.stroke();
           ctx.beginPath(); ctx.moveTo(cx + 32, frameY + 76); ctx.lineTo(cx + 64, frameY + 26); ctx.stroke();
           ctx.beginPath(); ctx.moveTo(cx + 48, frameY + 52); ctx.lineTo(cx + 30, frameY + 38); ctx.stroke();
-          // Red Rudolph glow accent at forehead badge
           ctx.fillStyle = '#ef4444';
           ctx.beginPath(); ctx.arc(cx, frameY + 72, 8, 0, Math.PI * 2); ctx.fill();
         } else if (hat === 'candycane') {
@@ -999,13 +1076,21 @@
           ctx.beginPath(); ctx.arc(cx, frameY + 30, 10, 0, Math.PI * 2); ctx.fill();
         }
 
-        // Holly badge on Erik / chest corner
         if (member.colors.holly) {
           ctx.fillStyle = '#15803d';
           ctx.beginPath(); ctx.ellipse(frameX + 42, frameY + 340, 16, 8, -0.5, 0, Math.PI * 2); ctx.fill();
           ctx.beginPath(); ctx.ellipse(frameX + 66, frameY + 340, 16, 8, 0.5, 0, Math.PI * 2); ctx.fill();
           ctx.fillStyle = '#ef4444';
           ctx.beginPath(); ctx.arc(frameX + 54, frameY + 344, 6, 0, Math.PI * 2); ctx.fill();
+        }
+
+        if (member.colors.sparkles) {
+          ctx.fillStyle = '#facc15';
+          ctx.font = 'bold 20px sans-serif';
+          ctx.textAlign = 'center';
+          ctx.fillText('✦', frameX + 48, frameY + 135);
+          ctx.fillText('✦', frameX + frameW - 48, frameY + 150);
+          ctx.fillText('✦', frameX + 62, frameY + 255);
         }
         ctx.restore();
       }
@@ -1016,19 +1101,16 @@
         c.height = 512;
         const ctx = c.getContext('2d');
 
-        // Tactical Christmas frame background
         ctx.fillStyle = '#071412';
         ctx.fillRect(0, 0, c.width, c.height);
 
         const frameX = 18, frameY = 46, frameW = 384, frameH = 400;
 
         if (imgEl && imgEl.naturalWidth > 0) {
-          // Crop this specific family member from the photo
           const sx = Math.max(0, member.crop.x * imgEl.naturalWidth);
           const sy = Math.max(0, member.crop.y * imgEl.naturalHeight);
           const sw = Math.min(imgEl.naturalWidth - sx, member.crop.w * imgEl.naturalWidth);
           const sh = Math.min(imgEl.naturalHeight - sy, member.crop.h * imgEl.naturalHeight);
-
           ctx.save();
           ctx.beginPath();
           ctx.rect(frameX, frameY, frameW, frameH);
@@ -1041,45 +1123,52 @@
           ctx.drawImage(imgEl, sx, sy, sw, sh, dx, dy, dw, dh);
           ctx.restore();
         } else {
-          // Detailed illustrated Christmas outfit portrait fallback
+          // Illustrated festive Christmas portrait (default, zero broken image paths)
           const col = member.colors;
           ctx.save();
           ctx.beginPath();
           ctx.rect(frameX, frameY, frameW, frameH);
           ctx.clip();
 
-          // Festive winter night backdrop
           const grad = ctx.createLinearGradient(0, frameY, 0, frameY + frameH);
           grad.addColorStop(0, col.bg);
           grad.addColorStop(1, '#090d16');
           ctx.fillStyle = grad;
           ctx.fillRect(frameX, frameY, frameW, frameH);
 
-          // Shoulders / Christmas sweater or hoodie
+          // Shoulders / festive sweater
           ctx.fillStyle = col.jacket;
           ctx.beginPath();
           ctx.roundRect(102, 240, 216, 220, 48);
           ctx.fill();
 
-          if (col.striped) {
-            ctx.fillStyle = '#dc2626';
-            for (let sy = 258; sy < 440; sy += 24) ctx.fillRect(102, sy, 216, 10);
-            ctx.fillStyle = '#facc15';
-            ctx.beginPath(); ctx.arc(165, 315, 10, 0, Math.PI * 2); ctx.fill();
-            ctx.beginPath(); ctx.arc(255, 345, 10, 0, Math.PI * 2); ctx.fill();
-          } else if (col.snowflakes) {
+          if (col.collar) {
             ctx.fillStyle = '#f8fafc';
-            [[160, 290], [260, 300], [210, 340], [150, 380], [265, 390]].forEach(([fx, fy]) => {
-              ctx.font = 'bold 24px sans-serif'; ctx.textAlign = 'center'; ctx.fillText('❄', fx, fy);
-            });
-          } else if (col.lights) {
+            ctx.beginPath(); ctx.ellipse(210, 244, 62, 18, 0, 0, Math.PI * 2); ctx.fill();
+            ctx.fillStyle = '#15803d';
+            for (let gx = 152; gx <= 268; gx += 28) {
+              ctx.beginPath(); ctx.arc(gx, 250, 6, 0, Math.PI * 2); ctx.fill();
+            }
+          }
+
+          if (col.lights) {
             ['#ef4444', '#facc15', '#38bdf8', '#f8fafc'].forEach((lc, li) => {
               ctx.fillStyle = lc;
-              ctx.beginPath(); ctx.arc(140 + li * 45, 315 + (li % 2) * 14, 9, 0, Math.PI * 2); ctx.fill();
+              ctx.beginPath(); ctx.arc(140 + li * 45, 322 + (li % 2) * 14, 9, 0, Math.PI * 2); ctx.fill();
             });
           }
 
-          if (col.scarf) {
+          if (col.scarf === 'striped') {
+            ctx.fillStyle = '#dc2626';
+            ctx.beginPath(); ctx.roundRect(154, 230, 112, 28, 10); ctx.fill();
+            ctx.fillStyle = '#f8fafc';
+            for (let sx = 166; sx <= 254; sx += 22) ctx.fillRect(sx, 230, 9, 28);
+            ctx.fillStyle = '#dc2626';
+            ctx.fillRect(226, 248, 28, 78);
+            ctx.fillStyle = '#f8fafc';
+            ctx.fillRect(226, 268, 28, 10);
+            ctx.fillRect(226, 294, 28, 10);
+          } else if (col.scarf) {
             ctx.fillStyle = col.scarf;
             ctx.beginPath(); ctx.roundRect(156, 232, 108, 28, 10); ctx.fill();
             ctx.fillRect(228, 248, 26, 78);
@@ -1110,7 +1199,6 @@
             ctx.beginPath(); ctx.arc(232, 164, 5, 0, Math.PI * 2); ctx.fill();
           }
 
-          // Rudolph nose for Viktor
           if (col.rudolph) {
             ctx.fillStyle = '#ef4444';
             ctx.beginPath(); ctx.arc(210, 178, 8, 0, Math.PI * 2); ctx.fill();
@@ -1126,11 +1214,11 @@
           ctx.restore();
         }
 
-        // Festive Christmas hat, scarf, holly & twinkling lights overlay
+        // Festive Christmas hat, scarf, holly & lights overlay
         drawFestiveOverlay(ctx, member, frameX, frameY, frameW, frameH);
 
         // Tactical red bullseye overlay
-        ctx.strokeStyle = 'rgba(239, 68, 68, 0.65)';
+        ctx.strokeStyle = 'rgba(239, 68, 68, 0.62)';
         ctx.lineWidth = 3.5;
         [46, 98, 150].forEach(r => {
           ctx.beginPath();
@@ -1150,20 +1238,20 @@
         ctx.fillStyle = '#facc15';
         ctx.font = 'bold 21px monospace';
         ctx.textAlign = 'center';
-        ctx.fillText(`🎄 ${member.code}: ${member.name} 🎄`, 210, 29);
+        ctx.fillText(`🎄 ${member.name} 🎄`, 210, 29);
 
         // Bottom tactical label
         ctx.fillStyle = 'rgba(2, 6, 23, 0.94)';
         ctx.fillRect(0, 448, c.width, 64);
         ctx.fillStyle = '#cbd5e1';
-        ctx.font = 'bold 14px sans-serif';
+        ctx.font = 'bold 13px sans-serif';
         ctx.fillText(member.outfit, 210, 472);
         ctx.fillStyle = '#34d399';
-        ctx.font = 'bold 16px monospace';
+        ctx.font = 'bold 15px monospace';
         ctx.fillText('GAZE 1.5s OR TAP TO CLEAR', 210, 496);
 
         const tex = new THREE.CanvasTexture(c);
-        tex.encoding = THREE.sRGBEncoding;
+        tex.colorSpace = THREE.SRGBColorSpace;
         return tex;
       }
 
@@ -1179,7 +1267,6 @@
         });
       }
 
-      // Create the 5 pop-up family-member targets
       [
         { x: 0, z: -10.5, y: 1.9 },
         { x: -5.8, z: -9.5, y: 1.85 },
@@ -1212,16 +1299,6 @@
         targets.push({ group, board, boardMat, hit: false, hitAnim: 0, shake: 0 });
       });
 
-      // Automatically load IMG_5410.jpg if placed next to index.html
-      const autoPhoto = new Image();
-      autoPhoto.crossOrigin = 'anonymous';
-      autoPhoto.onload = function () {
-        updateAllTargetTextures(autoPhoto);
-        showToast('IMG_5410.jpg loaded: 5 individual portraits ready!');
-      };
-      autoPhoto.src = 'IMG_5410.jpg';
-
-      // Upload Family Photo input in Settings drawer
       familyPhotoInput.addEventListener('change', (e) => {
         const file = e.target.files && e.target.files[0];
         if (!file) return;
@@ -1230,7 +1307,7 @@
           const customImg = new Image();
           customImg.onload = function () {
             updateAllTargetTextures(customImg);
-            showToast('5 family member targets updated from photo!');
+            showToast('5 family targets updated with Christmas outfits!');
           };
           customImg.src = ev.target.result;
         };
@@ -1258,92 +1335,8 @@
       }
 
       // =========================================================================
-      // 7. HEAD TRACKING (iOS GYRO + MOTION FALLBACK + TOUCH/MOUSE)
+      // 6. POINTER DRAG, TOUCH & KEYBOARD CONTROLS
       // =========================================================================
-      const deviceQuat = new THREE.Quaternion();
-      const zee = new THREE.Vector3(0, 0, 1);
-      const euler = new THREE.Euler();
-      const q0 = new THREE.Quaternion();
-      const q1 = new THREE.Quaternion(-Math.sqrt(0.5), 0, 0, Math.sqrt(0.5));
-      const orientQuat = new THREE.Quaternion();
-      let screenOrient = 0;
-
-      function updateScreenOrient() {
-        screenOrient = (window.screen && window.screen.orientation && typeof window.screen.orientation.angle === 'number')
-          ? window.screen.orientation.angle
-          : (typeof window.orientation === 'number' ? window.orientation : 0);
-      }
-      window.addEventListener('orientationchange', updateScreenOrient);
-      updateScreenOrient();
-
-      function handleDeviceOrientation(e) {
-        if (e.alpha === null || e.beta === null || e.gamma === null) return;
-        state.lastOrientationTs = performance.now();
-        if (state.gyroMode !== 'orientation') {
-          state.gyroMode = 'orientation';
-          gyroStatusEl.textContent = 'Sensor: Gyroscope ACTIVE';
-        }
-        const alpha = THREE.MathUtils.degToRad(e.alpha);
-        const beta = THREE.MathUtils.degToRad(e.beta);
-        const gamma = THREE.MathUtils.degToRad(e.gamma);
-        const orient = THREE.MathUtils.degToRad(screenOrient || 0);
-
-        euler.set(beta, alpha, -gamma, 'YXZ');
-        deviceQuat.setFromEuler(euler);
-        deviceQuat.multiply(q1);
-        deviceQuat.multiply(q0.setFromAxisAngle(zee, -orient));
-        orientQuat.setFromAxisAngle(new THREE.Vector3(0, 1, 0), state.yawOffset);
-        deviceQuat.premultiply(orientQuat);
-
-        gyroReadoutEl.textContent = `α:${Math.round(e.alpha)}° β:${Math.round(e.beta)}° γ:${Math.round(e.gamma)}°`;
-      }
-
-      let lastMotionTs = 0;
-      function handleDeviceMotion(e) {
-        if (!e.rotationRate || performance.now() - state.lastOrientationTs < 1200) return;
-        const now = performance.now();
-        const dt = lastMotionTs ? Math.min((now - lastMotionTs) / 1000, 0.05) : 0.016;
-        lastMotionTs = now;
-        const rAlpha = THREE.MathUtils.degToRad(e.rotationRate.alpha || 0);
-        const rBeta = THREE.MathUtils.degToRad(e.rotationRate.beta || 0);
-        if (Math.abs(rAlpha) < 0.002 && Math.abs(rBeta) < 0.002) return;
-        if (state.gyroMode === 'none') {
-          state.gyroMode = 'motion';
-          gyroStatusEl.textContent = 'Sensor: Motion Fallback ACTIVE';
-        }
-        state.lon += rBeta * dt;
-        state.lat = THREE.MathUtils.clamp(state.lat + rAlpha * dt, -Math.PI / 2.2, Math.PI / 2.2);
-      }
-
-      function attachSensorListenersOnce() {
-        if (state.listenersAttached) return;
-        state.listenersAttached = true;
-        window.addEventListener('deviceorientation', handleDeviceOrientation, true);
-        window.addEventListener('devicemotion', handleDeviceMotion, true);
-      }
-
-      async function requestGyroPermission() {
-        try {
-          if (typeof DeviceOrientationEvent !== 'undefined' && typeof DeviceOrientationEvent.requestPermission === 'function') {
-            const res = await DeviceOrientationEvent.requestPermission();
-            if (res === 'granted') {
-              attachSensorListenersOnce();
-              gyroStatusEl.textContent = 'Sensor: iOS Permission GRANTED';
-              showToast('Gyroscope enabled!');
-            } else {
-              gyroStatusEl.textContent = 'Sensor: Permission DENIED (using touch/mouse)';
-              showToast('Gyro denied – drag screen to look around');
-            }
-          } else {
-            attachSensorListenersOnce();
-            gyroStatusEl.textContent = 'Sensor: Listening (drag fallback active)';
-          }
-        } catch (err) {
-          gyroStatusEl.textContent = 'Sensor: Unavailable (drag fallback active)';
-        }
-      }
-
-      // Mouse / Touch Drag Fallbacks
       let isDragging = false, lastX = 0, lastY = 0, movedDist = 0;
       function onPointerDown(e) {
         if (e.target.closest('button, input, #settings-drawer, #start-screen, .holo-card')) return;
@@ -1389,7 +1382,7 @@
       });
 
       // =========================================================================
-      // 8. STORYLINE: 20s COUNTDOWN -> SCENE 1 -> SCENE 2 -> SCENE 3
+      // 7. STORYLINE: 20s COUNTDOWN -> SCENE 1 -> SCENE 2 -> SCENE 3
       // =========================================================================
       let countdownTimer = null;
 
@@ -1436,7 +1429,7 @@
         clearCountdown();
         state.scenePhase = 'RECRUITMENT';
         setBriefingVisible(true);
-        speakMilitary('Attention, recruit. We have a special assignment for you this Christmas...');
+        speakMilitary('Attention, recruit. We have a special assignment for you this Christmas…');
         showToast('SCENE 1: Look around in 360°');
 
         clearTimeout(window.__missionTimer);
@@ -1506,8 +1499,8 @@
         btnReadAloud.classList.remove('hidden');
         reticles.forEach(r => { r.style.opacity = '1'; });
         playAlarmShift();
-        speakMilitary('Training range active. All five family member targets are up. Gaze at a target for one point five seconds or tap to fire.');
-        showToast('SCENE 2: Clear all 5 Family Member targets!');
+        speakMilitary('Training range active. All five family targets are up: Erik, Kasper, Viktor, An-Katrien, and Oliver. Gaze for one point five seconds or tap to fire.');
+        showToast('SCENE 2: Clear all 5 Christmas Targets!');
       }
 
       function enterScene3Invitation() {
@@ -1574,7 +1567,7 @@
             renderCountdownHTML(state.countdownRemaining);
             playCountdownTick(state.countdownRemaining <= 3, false);
             if (state.countdownRemaining === 5) {
-              speakMilitary('Five, four, three, two, one. Mission start!');
+              speakMilitary('Five, four, three, two, one... Mission start!');
             }
           } else {
             renderCountdownHTML(0);
@@ -1598,14 +1591,15 @@
         if (hits.length > 0) {
           const t = targets[hits[0].object.userData.targetIndex];
           if (t && !t.hit) {
+            const hitName = hits[0].object.userData.label;
             t.hit = true;
             t.shake = 1.0;
             state.targetsHit++;
             targetsHitEl.textContent = String(state.targetsHit);
             playTargetPing();
             spawnBurst(hits[0].point, 32, [0xfacc15, 0xef4444, 0xffffff]);
-            showToast(`TARGET HIT: ${hits[0].object.userData.label}! (${state.targetsHit}/${state.totalTargets})`);
-            speakMilitary(`Target hit: ${hits[0].object.userData.label}! ${state.targetsHit} of ${state.totalTargets} cleared.`);
+            showToast(`TARGET HIT: ${hitName}! (${state.targetsHit}/${state.totalTargets})`);
+            speakMilitary(`Target hit: ${hitName}! ${state.targetsHit} of ${state.totalTargets} cleared.`);
             state.gazeKey = null;
             state.gazeTime = 0;
             if (state.targetsHit >= state.totalTargets) {
@@ -1616,7 +1610,7 @@
       }
 
       // =========================================================================
-      // 9. UNIFIED ACTION DISPATCHER (GAZE-DWELL, CLICK, TAP & SPACEBAR)
+      // 8. UNIFIED ACTION DISPATCHER (GAZE-DWELL, CLICK, TAP & SPACEBAR)
       // =========================================================================
       function executeAction(action) {
         ensureAudio();
@@ -1637,7 +1631,8 @@
             break;
           case 'mute':
             state.muted = !state.muted;
-            btnMute.querySelector('span:last-child').textContent = state.muted ? '🔇' : '🔊';
+            const mLabel = btnMute.querySelector('span:last-child');
+            if (mLabel) mLabel.textContent = state.muted ? '🔇' : '🔊';
             if (state.muted && 'speechSynthesis' in window) window.speechSynthesis.cancel();
             showToast(state.muted ? 'Audio muted' : 'Military voice active');
             break;
@@ -1707,7 +1702,7 @@
       applyVrModeUI();
 
       // =========================================================================
-      // 10. MAIN RENDER LOOP (THREE.StereoCamera + GAZE BUTTONS & TARGETS)
+      // 9. MAIN RENDER LOOP (THREE.StereoCamera + GAZE BUTTONS & TARGETS)
       // =========================================================================
       let lastTime = performance.now();
       const targetQuat = new THREE.Quaternion();
@@ -1724,7 +1719,18 @@
           const el = document.elementFromPoint(px, py);
           if (!el) continue;
           const btn = el.closest('[data-gaze-action]');
-        // 1. Update main camera orientation (proper ZXY Euler -> Quaternion with screen orientation compensation)
+          if (btn && btn.offsetParent !== null) return btn;
+        }
+        return null;
+      }
+
+      function animate(now) {
+        requestAnimationFrame(animate);
+        const dt = Math.min((now - lastTime) / 1000, 0.05);
+        lastTime = now;
+        const tSec = now * 0.001;
+
+        // 1. Update main camera orientation (ZXY Euler -> Quaternion with screen orientation compensation)
         if (state.gyroMode === 'orientation' && latestAlpha !== null && !isDragging) {
           const alpha = THREE.MathUtils.degToRad(latestAlpha);
           const beta = THREE.MathUtils.degToRad(latestBeta);
@@ -1882,7 +1888,6 @@
           stereoCamera.aspect = halfW / h;
           stereoCamera.update(camera);
 
-          // Explicitly sync live camera quaternion & IPD-offset positions into cameraL/cameraR
           const eyeOffset = state.ipd * 0.5;
           rightVec.set(1, 0, 0).applyQuaternion(camera.quaternion);
 
@@ -1921,9 +1926,7 @@
         }
       }
 
-      window.onload = function () {
-        requestAnimationFrame(animate);
-      };
+      requestAnimationFrame(animate);
     })();
   </script>
 </body>
