@@ -79,7 +79,7 @@
       background: radial-gradient(circle at center, transparent 58%, rgba(0, 0, 0, 0.55) 100%);
     }
 
-    /* Holographic Briefing / Invitation Card (mirrored in both eyes in VR mode) */
+    /* Holographic Briefing / Countdown / Invitation Card */
     .holo-card {
       pointer-events: auto;
       background: linear-gradient(155deg, rgba(6, 20, 16, 0.93), rgba(10, 18, 28, 0.95));
@@ -100,6 +100,29 @@
       width: 93%; max-width: 315px;
       padding: 10px 12px; font-size: 10.5px; line-height: 1.28;
       max-height: 84vh;
+    }
+
+    /* Visual deployment countdown overlay */
+    .countdown-card {
+      background: radial-gradient(circle at center, rgba(6, 24, 19, 0.95), rgba(4, 12, 22, 0.97));
+      border: 1px solid rgba(250, 204, 21, 0.72);
+      box-shadow: 0 0 38px rgba(234, 179, 8, 0.28), inset 0 0 24px rgba(16, 185, 129, 0.16);
+      border-radius: 18px;
+      padding: 16px 22px;
+      text-align: center;
+      min-width: 170px;
+    }
+    body.vr-active .countdown-card {
+      padding: 10px 14px;
+      min-width: 132px;
+    }
+    .countdown-ring {
+      transform: rotate(-90deg);
+    }
+    .countdown-ring circle {
+      fill: none;
+      stroke-linecap: round;
+      transition: stroke-dashoffset 0.12s linear;
     }
 
     /* Gaze-activatable button highlight */
@@ -147,7 +170,7 @@
   <!-- Stereoscopic Center Divider -->
   <div id="vr-divider"></div>
 
-  <!-- Dual-Eye HUD Layer (Mirrors reticle & invitation in both eyes in SBS VR mode) -->
+  <!-- Dual-Eye HUD Layer (Mirrors reticle, countdown & invitation in both eyes in SBS VR mode) -->
   <div id="eye-hud-layer">
     <!-- Left Eye Pane (also main pane in Single mode) -->
     <div class="eye-pane left-eye">
@@ -160,6 +183,7 @@
         <div class="reticle-dot"></div>
       </div>
       <div class="briefing-slot hidden absolute inset-0 flex items-center justify-center p-2"></div>
+      <div class="countdown-slot hidden absolute top-14 left-1/2 -translate-x-1/2 flex items-center justify-center p-2"></div>
       <div class="invitation-slot hidden absolute inset-0 flex items-center justify-center p-2"></div>
     </div>
 
@@ -174,6 +198,7 @@
         <div class="reticle-dot"></div>
       </div>
       <div class="briefing-slot hidden absolute inset-0 flex items-center justify-center p-2"></div>
+      <div class="countdown-slot hidden absolute top-14 left-1/2 -translate-x-1/2 flex items-center justify-center p-2"></div>
       <div class="invitation-slot hidden absolute inset-0 flex items-center justify-center p-2"></div>
     </div>
   </div>
@@ -182,7 +207,7 @@
   <div id="top-bar" class="fixed top-2 left-2 right-2 z-30 flex items-center justify-between gap-1.5 pointer-events-none">
     <div class="flex items-center gap-1.5 pointer-events-auto flex-wrap">
       <div id="hud-status" class="hidden px-2.5 py-1.5 rounded-lg bg-slate-950/80 border border-emerald-500/40 backdrop-blur-md text-xs font-mono-tech text-emerald-300 shadow-lg">
-        SQUAD: <span id="targets-hit" class="text-yellow-300 font-bold">0</span>/<span id="targets-total">5</span>
+        PERSONS: <span id="targets-hit" class="text-yellow-300 font-bold">0</span>/<span id="targets-total">5</span>
       </div>
       <button id="btn-read-aloud" data-gaze-action="read-aloud" class="gaze-btn hidden px-2.5 py-1.5 rounded-lg bg-slate-900/85 hover:bg-slate-800 border border-emerald-400/50 text-emerald-200 text-xs font-semibold backdrop-blur-md cursor-pointer">
         <span class="gaze-fill"></span><span class="relative z-10">🎙 Read Aloud</span>
@@ -243,7 +268,7 @@
       </div>
 
       <div>
-        <label class="block text-slate-300 mb-1">Family Photo Targets (5-Member Squad)</label>
+        <label class="block text-slate-300 mb-1">Person Photo Targets (Erik, An-Katrien, Kasper, Viktor, Oliver)</label>
         <input type="file" accept="image/*" id="familyPhotoInput" class="w-full text-[11px] text-slate-300 file:mr-2 file:py-1.5 file:px-2.5 file:rounded-lg file:border-0 file:bg-yellow-500/90 file:text-slate-950 file:font-bold hover:file:bg-yellow-400 cursor-pointer" />
       </div>
 
@@ -285,7 +310,7 @@
   <div id="start-screen" class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-gradient-to-b from-slate-950/75 via-emerald-950/70 to-slate-950/85 backdrop-blur-sm">
     <div class="w-full max-w-md rounded-2xl bg-slate-950/92 border border-yellow-500/50 p-6 shadow-2xl pulse-tactical text-center">
       <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-red-900/60 border border-red-500/50 text-red-200 text-[11px] font-mono-tech tracking-widest mb-3">
-        <span>★</span> TOP SECRET – CHRISTMAS OPERATION <span class="text-yellow-300">v4.2</span> <span>★</span>
+        <span>★</span> TOP SECRET – CHRISTMAS OPERATION <span class="text-yellow-300">v4.3</span> <span>★</span>
       </div>
       <h1 class="text-2xl sm:text-3xl font-extrabold text-transparent bg-clip-text bg-gradient-to-r from-yellow-300 via-amber-200 to-emerald-300 tracking-tight mb-1">
         THE PARK VR ANTWERP
@@ -294,7 +319,7 @@
         ZUIDKAAI, ANTWERP • 360° STEREOSCOPIC VR
       </p>
       <p class="text-sm text-slate-300 mb-4 leading-relaxed">
-        Starts directly in <span class="text-yellow-300 font-semibold">Double-Screen (SBS) VR Mode</span>. All buttons work with <span class="text-emerald-300 font-semibold">1.5s gaze-dwell</span> just like shooting—plus tap/click or Spacebar.
+        Starts directly in <span class="text-yellow-300 font-semibold">Double-Screen (SBS) VR Mode</span> with a deployment countdown. Clear <span class="text-emerald-300 font-semibold">Erik, An-Katrien, Kasper, Viktor &amp; Oliver</span> via 1.5s gaze-dwell, tap, or Spacebar.
       </p>
 
       <div id="env-warning" class="hidden mb-4 p-2.5 rounded-lg bg-amber-950/80 border border-amber-500/50 text-amber-200 text-[11px] text-left leading-snug"></div>
@@ -319,7 +344,7 @@
         <span>•</span>
         <span>👁 Gaze Buttons</span>
         <span>•</span>
-        <span>👨‍👩‍👦‍👦 Squad Targets</span>
+        <span>🎯 5 Person Targets</span>
       </div>
     </div>
   </div>
@@ -332,6 +357,8 @@
       'use strict';
 
       const DEFAULT_SCHEDULE = 'To be decided in mutual agreement';
+      const PERSON_NAMES = ['Erik', 'An-Katrien', 'Kasper', 'Viktor', 'Oliver'];
+      const COUNTDOWN_SECONDS = 5;
 
       // =========================================================================
       // 1. STATE, URL PARAMETERS & ENVIRONMENT DIAGNOSTICS
@@ -346,7 +373,9 @@
         date: urlParams.get('date') || DEFAULT_SCHEDULE,
         time: urlParams.get('time') || DEFAULT_SCHEDULE,
         targetsHit: 0,
-        totalTargets: 5,
+        totalTargets: PERSON_NAMES.length,
+        countdownRemaining: 0,
+        lastCountdownInt: 0,
         gyroMode: 'none',
         listenersAttached: false,
         lastOrientationTs: 0,
@@ -364,7 +393,6 @@
       const canvas = document.getElementById('vr-canvas');
       const startScreen = document.getElementById('start-screen');
       const envWarning = document.getElementById('env-warning');
-      const btnStart = document.getElementById('btn-start');
       const btnVrToggle = document.getElementById('btn-vr-toggle');
       const btnFullscreen = document.getElementById('btn-fullscreen');
       const btnMute = document.getElementById('btn-mute');
@@ -398,6 +426,7 @@
       const reticles = [document.getElementById('reticle-left'), document.getElementById('reticle-right')];
       const gazeCircles = reticles.map(r => r.querySelector('.gaze-progress'));
       const briefingSlots = Array.from(document.querySelectorAll('.briefing-slot'));
+      const countdownSlots = Array.from(document.querySelectorAll('.countdown-slot'));
       const invitationSlots = Array.from(document.querySelectorAll('.invitation-slot'));
 
       function checkEnvironmentDiagnostics() {
@@ -482,6 +511,21 @@
         gain.connect(audioCtx.destination);
         osc.start(now);
         osc.stop(now + 0.13);
+      }
+
+      function playCountdownTick(finalTick) {
+        if (state.muted || !audioCtx) return;
+        const now = audioCtx.currentTime;
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = finalTick ? 'triangle' : 'sine';
+        osc.frequency.setValueAtTime(finalTick ? 1320 : 840, now);
+        gain.gain.setValueAtTime(finalTick ? 0.14 : 0.08, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + (finalTick ? 0.24 : 0.11));
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.start(now);
+        osc.stop(now + (finalTick ? 0.25 : 0.12));
       }
 
       function playGunshot() {
@@ -596,9 +640,9 @@
       function readCurrentPhaseAloud() {
         ensureAudio();
         if (state.scenePhase === 'RECRUITMENT') {
-          speakMilitary('Attention, recruit. We have a special assignment for you this Christmas. Look around in 360 degrees. Initializing tactical shooting range.');
+          speakMilitary('Attention, recruit. Deployment countdown active. Targets are Erik, An-Katrien, Kasper, Viktor, and Oliver.');
         } else if (state.scenePhase === 'MISSION') {
-          speakMilitary('Training range active. Aim at all five family squad targets. Hold your gaze for one point five seconds, or tap the screen to fire. Every button can also be activated by gazing at it.');
+          speakMilitary('Training range active. Clear all five person targets: Erik, An-Katrien, Kasper, Viktor, and Oliver.');
         } else if (state.scenePhase === 'INVITATION') {
           speakMilitary(getFullInvitationSpeech());
         } else {
@@ -750,7 +794,7 @@
       scene.add(new THREE.Points(snowGeo, new THREE.PointsMaterial({ color: 0xf8fafc, size: 0.14, transparent: true, opacity: 0.85 })));
 
       // =========================================================================
-      // 6. SCENE 2 MILITARY TRAINING ZONE & 5 FAMILY-PHOTO TARGET BOARDS
+      // 6. SCENE 2 MILITARY TRAINING ZONE & 5 PERSON TARGET BOARDS
       // =========================================================================
       const militaryGroup = new THREE.Group();
       militaryGroup.position.y = -4.5;
@@ -784,9 +828,9 @@
         militaryGroup.add(bulb);
       });
 
-      // Procedural 5-member family squad target board texture (supports custom upload via familyPhotoInput)
-      const squadLabels = ['SQUAD 1', 'SQUAD 2', 'SQUAD 3', 'SQUAD 4', 'SQUAD 5'];
-      function buildFamilyTargetTexture(imgEl) {
+      let uploadedPhotoImg = null;
+
+      function buildPersonTargetTexture(personName, personIndex, imgEl) {
         const c = document.createElement('canvas');
         c.width = 512; c.height = 384;
         const ctx = c.getContext('2d');
@@ -796,35 +840,43 @@
         ctx.fillRect(0, 0, 512, 384);
 
         if (imgEl) {
-          // Cover-fit the family photo inside the board
           const iw = imgEl.naturalWidth || imgEl.width || 512;
           const ih = imgEl.naturalHeight || imgEl.height || 384;
-          const scale = Math.max(468 / iw, 310 / ih);
+          const scale = Math.max(468 / iw, 308 / ih);
           const dw = iw * scale;
           const dh = ih * scale;
           const dx = 256 - dw / 2;
-          const dy = 186 - dh / 2;
+          const dy = 188 - dh / 2;
           ctx.save();
           ctx.beginPath();
-          ctx.rect(22, 24, 468, 314);
+          ctx.rect(22, 36, 468, 302);
           ctx.clip();
           ctx.drawImage(imgEl, dx, dy, dw, dh);
           ctx.restore();
         } else {
-          // Stylized 5-member family squad silhouette fallback if offline
-          const grad = ctx.createLinearGradient(0, 24, 0, 338);
-          grad.addColorStop(0, '#1e3a5f');
-          grad.addColorStop(1, '#1e293b');
+          // Distinct person silhouette card per name
+          const palettes = [
+            ['#1d4ed8', '#0f172a'],
+            ['#0f766e', '#0f172a'],
+            ['#b45309', '#0f172a'],
+            ['#6d28d9', '#0f172a'],
+            ['#be123c', '#0f172a']
+          ];
+          const [topCol, botCol] = palettes[personIndex % palettes.length];
+          const grad = ctx.createLinearGradient(0, 36, 0, 338);
+          grad.addColorStop(0, topCol);
+          grad.addColorStop(1, botCol);
           ctx.fillStyle = grad;
-          ctx.fillRect(22, 24, 468, 314);
-          const xs = [95, 175, 256, 337, 417];
-          xs.forEach((x, idx) => {
-            ctx.fillStyle = idx % 2 === 0 ? '#cbd5e1' : '#94a3b8';
-            ctx.beginPath();
-            ctx.arc(x, 145, 26, 0, Math.PI * 2);
-            ctx.fill();
-            ctx.fillRect(x - 30, 178, 60, 125);
-          });
+          ctx.fillRect(22, 36, 468, 302);
+
+          // Head + shoulders avatar
+          ctx.fillStyle = 'rgba(241, 245, 249, 0.9)';
+          ctx.beginPath();
+          ctx.arc(256, 146, 52, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.beginPath();
+          ctx.arc(256, 326, 98, Math.PI, 0);
+          ctx.fill();
         }
 
         // Subtle military target overlay rings & crosshair
@@ -832,49 +884,44 @@
         ctx.lineWidth = 4;
         [42, 86, 130].forEach(r => {
           ctx.beginPath();
-          ctx.arc(256, 182, r, 0, Math.PI * 2);
+          ctx.arc(256, 186, r, 0, Math.PI * 2);
           ctx.stroke();
         });
         ctx.strokeStyle = 'rgba(250, 204, 21, 0.85)';
         ctx.lineWidth = 2;
         ctx.beginPath();
-        ctx.moveTo(256, 35); ctx.lineTo(256, 330);
-        ctx.moveTo(95, 182); ctx.lineTo(417, 182);
+        ctx.moveTo(256, 48); ctx.lineTo(256, 326);
+        ctx.moveTo(95, 186); ctx.lineTo(417, 186);
         ctx.stroke();
 
         // Top tactical header bar
-        ctx.fillStyle = 'rgba(2, 6, 23, 0.86)';
-        ctx.fillRect(0, 0, 512, 34);
+        ctx.fillStyle = 'rgba(2, 6, 23, 0.88)';
+        ctx.fillRect(0, 0, 512, 36);
         ctx.fillStyle = '#facc15';
         ctx.font = 'bold 16px monospace';
         ctx.textAlign = 'center';
-        ctx.fillText('★ FAMILY SQUAD TARGET – IMG_5410 ★', 256, 23);
+        ctx.fillText(`★ PERSON TARGET 0${personIndex + 1} ★`, 256, 24);
 
-        // Bottom label bar
-        ctx.fillStyle = 'rgba(2, 6, 23, 0.9)';
-        ctx.fillRect(0, 342, 512, 42);
+        // Bottom person name bar
+        ctx.fillStyle = 'rgba(2, 6, 23, 0.92)';
+        ctx.fillRect(0, 340, 512, 44);
         ctx.fillStyle = '#34d399';
-        ctx.font = 'bold 18px monospace';
-        ctx.fillText('SHOOT / GAZE TO CLEAR', 256, 369);
+        ctx.font = 'bold 24px monospace';
+        ctx.fillText(personName.toUpperCase(), 256, 370);
 
         const tex = new THREE.CanvasTexture(c);
         tex.encoding = THREE.sRGBEncoding;
         return tex;
       }
 
-      let familyTargetTex = buildFamilyTargetTexture(null);
-
-      // Attempt to load IMG_5410.jpg if hosted alongside index.html (with clean fallback)
-      const imgProbe = new Image();
-      imgProbe.crossOrigin = 'anonymous';
-      imgProbe.onload = function () {
-        familyTargetTex = buildFamilyTargetTexture(imgProbe);
-        targets.forEach(t => {
-          t.boardMat.map = familyTargetTex;
+      function refreshTargetTextures(imgEl) {
+        targets.forEach((t, idx) => {
+          const nextTex = buildPersonTargetTexture(PERSON_NAMES[idx], idx, imgEl);
+          if (t.boardMat.map) t.boardMat.map.dispose();
+          t.boardMat.map = nextTex;
           t.boardMat.needsUpdate = true;
         });
-      };
-      imgProbe.src = 'IMG_5410.jpg';
+      }
 
       familyPhotoInput.addEventListener('change', (e) => {
         const file = e.target.files && e.target.files[0];
@@ -883,12 +930,9 @@
         reader.onload = function (ev) {
           const customImg = new Image();
           customImg.onload = function () {
-            familyTargetTex = buildFamilyTargetTexture(customImg);
-            targets.forEach(t => {
-              t.boardMat.map = familyTargetTex;
-              t.boardMat.needsUpdate = true;
-            });
-            showToast('Family squad targets updated!');
+            uploadedPhotoImg = customImg;
+            refreshTargetTextures(uploadedPhotoImg);
+            showToast('Person targets updated!');
           };
           customImg.src = ev.target.result;
         };
@@ -904,22 +948,26 @@
         { x: -8.5, z: -2.0, y: 1.85 },
         { x: 8.5, z: -1.5, y: 1.85 }
       ].forEach((pos, idx) => {
+        const personName = PERSON_NAMES[idx];
         const group = new THREE.Group();
         const stand = new THREE.Mesh(new THREE.BoxGeometry(0.16, pos.y, 0.16), new THREE.MeshStandardMaterial({ color: 0x334155, metalness: 0.4 }));
         stand.position.y = pos.y / 2;
         group.add(stand);
 
-        const boardMat = new THREE.MeshBasicMaterial({ map: familyTargetTex, side: THREE.DoubleSide });
+        const boardMat = new THREE.MeshBasicMaterial({
+          map: buildPersonTargetTexture(personName, idx, null),
+          side: THREE.DoubleSide
+        });
         const board = new THREE.Mesh(new THREE.PlaneGeometry(2.1, 1.58), boardMat);
         board.position.y = pos.y;
-        board.userData = { targetIndex: idx, label: squadLabels[idx] };
+        board.userData = { targetIndex: idx, label: personName };
         group.add(board);
         targetHitMeshes.push(board);
 
         group.position.set(pos.x, 0, pos.z);
         group.lookAt(0, pos.y, 0);
         militaryGroup.add(group);
-        targets.push({ group, board, boardMat, hit: false, hitAnim: 0, shake: 0 });
+        targets.push({ group, board, boardMat, name: personName, hit: false, hitAnim: 0, shake: 0 });
       });
 
       // Particle bursts
@@ -1071,8 +1119,40 @@
       });
 
       // =========================================================================
-      // 8. STORYLINE PHASES, BRIEFING & INVITATION HUD
+      // 8. STORYLINE PHASES, COUNTDOWN & INVITATION HUD
       // =========================================================================
+      const COUNTDOWN_CIRCUMFERENCE = 2 * Math.PI * 30; // ~188.5
+
+      function renderCountdownHUD(remaining) {
+        const clamped = Math.max(0, remaining);
+        const displayNum = Math.max(1, Math.ceil(clamped));
+        const progress = Math.min(clamped / COUNTDOWN_SECONDS, 1);
+        const dashOffset = COUNTDOWN_CIRCUMFERENCE * (1 - progress);
+        const html = `
+          <div class="countdown-card">
+            <div class="text-[10px] font-mono-tech text-yellow-300 tracking-widest mb-1">DEPLOYING IN</div>
+            <div class="relative inline-flex items-center justify-center w-20 h-20">
+              <svg class="countdown-ring w-20 h-20" viewBox="0 0 72 72">
+                <circle cx="36" cy="36" r="30" stroke="rgba(255,255,255,0.18)" stroke-width="5" />
+                <circle cx="36" cy="36" r="30" stroke="#facc15" stroke-width="5" stroke-dasharray="${COUNTDOWN_CIRCUMFERENCE.toFixed(1)}" stroke-dashoffset="${dashOffset.toFixed(1)}" />
+              </svg>
+              <span class="absolute font-mono-tech text-3xl font-extrabold text-white" style="font-variant-numeric: tabular-nums;">${displayNum}</span>
+            </div>
+            <div class="mt-1 text-[10px] font-mono-tech text-emerald-300">TARGETS: ERIK • AN-KATRIEN • KASPER • VIKTOR • OLIVER</div>
+          </div>`;
+        countdownSlots.forEach(slot => {
+          slot.innerHTML = html;
+          slot.classList.remove('hidden');
+        });
+      }
+
+      function hideCountdownHUD() {
+        countdownSlots.forEach(slot => {
+          slot.innerHTML = '';
+          slot.classList.add('hidden');
+        });
+      }
+
       function setBriefingVisible(visible) {
         const html = `
           <div class="holo-card text-center">
@@ -1080,7 +1160,7 @@
             <p class="text-sm sm:text-base font-bold text-white leading-snug">
               “Attention, recruit.<br/>We have a special assignment for you this Christmas…”
             </p>
-            <div class="mt-2 text-[11px] font-mono-tech text-emerald-300">LOOK AROUND IN 360° • SQUAD RANGE LOADING</div>
+            <div class="mt-2 text-[11px] font-mono-tech text-emerald-300">PERSONS: ERIK, AN-KATRIEN, KASPER, VIKTOR, OLIVER</div>
           </div>`;
         briefingSlots.forEach(slot => {
           slot.innerHTML = visible ? html : '';
@@ -1100,7 +1180,7 @@
               <p class="pt-1 text-emerald-300 font-mono-tech"><strong>LOCATION:</strong> The Park VR Antwerp, Zuidkaai, Antwerp</p>
               <p class="text-yellow-300 font-mono-tech"><strong>DATE:</strong> ${state.date}</p>
               <p class="text-yellow-300 font-mono-tech"><strong>TIME:</strong> ${state.time}</p>
-              <p><strong>OBJECTIVE:</strong> Survive, shoot and have fun!</p>
+              <p><strong>OBJECTIVE:</strong> Clear Erik, An-Katrien, Kasper, Viktor &amp; Oliver!</p>
               <p class="text-emerald-400 font-mono-tech font-bold">MISSION STATUS: ACCEPTED</p>
             </div>
             <p class="text-xs font-bold text-amber-200 mb-2">“Merry Christmas, soldier. Your mission starts soon!”</p>
@@ -1125,18 +1205,22 @@
       function enterScene2Mission() {
         if (state.scenePhase === 'MISSION' || state.scenePhase === 'INVITATION') return;
         state.scenePhase = 'MISSION';
+        state.countdownRemaining = 0;
+        hideCountdownHUD();
         setBriefingVisible(false);
         hudStatus.classList.remove('hidden');
         btnSkip.classList.remove('hidden');
         btnReadAloud.classList.remove('hidden');
         reticles.forEach(r => { r.style.opacity = '1'; });
         playAlarmShift();
-        speakMilitary('Training range active. All five family squad targets are up. Gaze at a target for one point five seconds or tap to fire.');
-        showToast('SCENE 2: Clear all 5 Family Squad targets!');
+        speakMilitary('Training range active. All five person targets are up: Erik, An-Katrien, Kasper, Viktor, and Oliver.');
+        showToast('SCENE 2: Clear Erik, An-Katrien, Kasper, Viktor & Oliver!');
       }
 
       function enterScene3Invitation() {
         state.scenePhase = 'INVITATION';
+        state.countdownRemaining = 0;
+        hideCountdownHUD();
         setBriefingVisible(false);
         btnSkip.classList.add('hidden');
         btnReadAloud.classList.remove('hidden');
@@ -1181,14 +1265,13 @@
         state.missionTransition = 0;
         militaryGroup.position.y = -4.5;
         state.scenePhase = 'RECRUITMENT';
+        state.countdownRemaining = COUNTDOWN_SECONDS;
+        state.lastCountdownInt = COUNTDOWN_SECONDS;
         setBriefingVisible(true);
-        speakMilitary('Attention, recruit. We have a special assignment for you this Christmas. Look around in 360 degrees.');
-        showToast('SBS VR Mode ACTIVE • Gaze or tap to activate');
-
-        clearTimeout(window.__missionTimer);
-        window.__missionTimer = setTimeout(() => {
-          if (state.scenePhase === 'RECRUITMENT') enterScene2Mission();
-        }, 6500);
+        renderCountdownHUD(state.countdownRemaining);
+        playCountdownTick(false);
+        speakMilitary('Attention, recruit. Deployment countdown started. Targets are Erik, An-Katrien, Kasper, Viktor, and Oliver.');
+        showToast('SBS VR Mode ACTIVE • Countdown: 5');
       }
 
       function fireWeapon() {
@@ -1207,7 +1290,7 @@
             targetsHitEl.textContent = String(state.targetsHit);
             playTargetPing();
             spawnBurst(hits[0].point, 32, [0xfacc15, 0xef4444, 0xffffff]);
-            speakMilitary(`${hits[0].object.userData.label} neutralized. ${state.targetsHit} of ${state.totalTargets} cleared.`);
+            speakMilitary(`${t.name} neutralized. ${state.targetsHit} of ${state.totalTargets} cleared.`);
             state.gazeKey = null;
             state.gazeTime = 0;
             if (state.targetsHit >= state.totalTargets) {
@@ -1313,7 +1396,6 @@
       function findHoveredGazeButton() {
         const w = window.innerWidth;
         const h = window.innerHeight;
-        // Sample center of left eye (or full screen in single mode) and center of right eye in VR mode
         const points = state.vrMode
           ? [[w * 0.25, h * 0.5], [w * 0.75, h * 0.5]]
           : [[w * 0.5, h * 0.5]];
@@ -1331,6 +1413,20 @@
         const dt = Math.min((now - lastTime) / 1000, 0.05);
         lastTime = now;
         const tSec = now * 0.001;
+
+        // 0. Post-entry visual countdown
+        if (state.scenePhase === 'RECRUITMENT' && state.countdownRemaining > 0) {
+          state.countdownRemaining = Math.max(0, state.countdownRemaining - dt);
+          renderCountdownHUD(state.countdownRemaining);
+          const ceilVal = Math.ceil(state.countdownRemaining);
+          if (ceilVal > 0 && ceilVal < state.lastCountdownInt) {
+            state.lastCountdownInt = ceilVal;
+            playCountdownTick(ceilVal === 1);
+          }
+          if (state.countdownRemaining <= 0) {
+            enterScene2Mission();
+          }
+        }
 
         // 1. Update main camera orientation
         if (state.gyroMode === 'orientation' && !isDragging) {
@@ -1404,7 +1500,7 @@
           b.pts.material.opacity = b.life;
         }
 
-        // 3. Unified Gaze-Dwell Controller (DOM Buttons + 3D Family Squad Targets)
+        // 3. Unified Gaze-Dwell Controller (DOM Buttons + 3D Person Targets)
         const hoveredBtn = findHoveredGazeButton();
         let activeKey = null;
         let activeAction = null;
