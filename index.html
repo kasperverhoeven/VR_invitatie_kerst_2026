@@ -189,6 +189,9 @@
   <!-- Top Tactical Controls Bar (All buttons gaze-activatable) -->
   <div id="top-bar" class="fixed top-2 left-2 right-2 z-30 flex items-center justify-between gap-1.5 pointer-events-none">
     <div class="flex items-center gap-1.5 pointer-events-auto flex-wrap">
+      <div id="hud-gyro-pill" class="px-2 py-1.5 rounded-lg bg-slate-950/80 border border-slate-700/80 backdrop-blur-md text-[10px] font-mono-tech text-amber-300 shadow-lg">
+        GYRO: <span id="hud-gyro-state" class="font-bold">TAP ENABLE</span>
+      </div>
       <div id="hud-status" class="hidden px-2.5 py-1.5 rounded-lg bg-slate-950/80 border border-emerald-500/40 backdrop-blur-md text-xs font-mono-tech text-emerald-300 shadow-lg">
         SQUAD: <span id="targets-hit" class="text-yellow-300 font-bold">0</span>/<span id="targets-total">5</span>
       </div>
@@ -293,7 +296,7 @@
   <div id="start-screen" class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-gradient-to-b from-slate-950/75 via-emerald-950/70 to-slate-950/85 backdrop-blur-sm">
     <div class="w-full max-w-md rounded-2xl bg-slate-950/92 border border-yellow-500/50 p-6 shadow-2xl pulse-tactical text-center">
       <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-red-900/60 border border-red-500/50 text-red-200 text-[11px] font-mono-tech tracking-widest mb-3">
-        <span>★</span> TOP SECRET – CHRISTMAS OPERATION <span class="text-yellow-300">v5.0</span> <span>★</span>
+        <span>★</span> TOP SECRET – CHRISTMAS OPERATION <span class="text-yellow-300">v5.2</span> <span>★</span>
       </div>
       <h1 class="text-2xl sm:text-3xl font-extrabold text-transparent bg-clip-text bg-gradient-to-r from-yellow-300 via-amber-200 to-emerald-300 tracking-tight mb-1">
         THE PARK VR ANTWERP
@@ -392,6 +395,8 @@
       const gyroStatusEl = document.getElementById('gyro-status');
       const gyroReadoutEl = document.getElementById('gyro-readout');
       const gyroWarningEl = document.getElementById('gyro-warning');
+      const hudGyroPill = document.getElementById('hud-gyro-pill');
+      const hudGyroState = document.getElementById('hud-gyro-state');
       const muzzleFlashEl = document.getElementById('muzzle-flash');
       const toastEl = document.getElementById('toast');
       const reticles = [document.getElementById('reticle-left'), document.getElementById('reticle-right')];
@@ -455,78 +460,123 @@
       }
 
       // =========================================================================
-      // 2. WEB AUDIO SYNTH, RADIO BEEP & MILITARY VOICE-OVER (WEB SPEECH API)
+      // 7. HEAD TRACKING (iOS GYRO + MOTION FALLBACK + 1.5s WATCHDOG + TOUCH/MOUSE)
       // =========================================================================
-      let audioCtx = null;
-      function ensureAudio() {
-        try {
-          if (!audioCtx) {
-            const AC = window.AudioContext || window.webkitAudioContext;
-            if (AC) audioCtx = new AC();
+      const deviceQuat = new THREE.Quaternion();
+      const zee = new THREE.Vector3(0, 0, 1);
+      const euler = new THREE.Euler();
+      const q0 = new THREE.Quaternion();
+      const q1 = new THREE.Quaternion(-Math.sqrt(0.5), 0, 0, Math.sqrt(0.5));
+      const orientQuat = new THREE.Quaternion();
+      const yAxis = new THREE.Vector3(0, 1, 0);
+      let screenOrient = 0;
+      let latestAlpha = null, latestBeta = null, latestGamma = null;
+      let sensorWatchdogTimer = null;
+
+      function setGyroPill(text, colorClass) {
+        if (!hudGyroState || !hudGyroPill) return;
+        hudGyroState.textContent = text;
+        hudGyroPill.className = 'px-2 py-1.5 rounded-lg bg-slate-950/80 border backdrop-blur-md text-[10px] font-mono-tech shadow-lg ' + colorClass;
+      }
+
+      function updateScreenOrient() {
+        screenOrient = (window.screen && window.screen.orientation && typeof window.screen.orientation.angle === 'number')
+          ? window.screen.orientation.angle
+          : (typeof window.orientation === 'number' ? window.orientation : 0);
+      }
+      window.addEventListener('orientationchange', updateScreenOrient);
+      if (window.screen && window.screen.orientation && window.screen.orientation.addEventListener) {
+        window.screen.orientation.addEventListener('change', updateScreenOrient);
+      }
+      updateScreenOrient();
+
+      function handleDeviceOrientation(e) {
+        if (e.alpha === null || e.beta === null || e.gamma === null) return;
+        state.lastOrientationTs = performance.now();
+        latestAlpha = e.alpha;
+        latestBeta = e.beta;
+        latestGamma = e.gamma;
+
+        if (sensorWatchdogTimer) {
+          clearTimeout(sensorWatchdogTimer);
+          sensorWatchdogTimer = null;
+        }
+        if (state.gyroMode !== 'orientation') {
+          state.gyroMode = 'orientation';
+          gyroStatusEl.textContent = 'Sensor: Gyroscope LIVE';
+          setGyroPill('LIVE', 'border-emerald-500/60 text-emerald-300');
+        }
+        gyroReadoutEl.textContent = `α:${Math.round(e.alpha)}° β:${Math.round(e.beta)}° γ:${Math.round(e.gamma)}°`;
+      }
+
+      let lastMotionTs = 0;
+      function handleDeviceMotion(e) {
+        if (!e.rotationRate) return;
+        // Only integrate motion fallback if deviceorientation hasn't yielded values recently
+        if (state.gyroMode === 'orientation' && performance.now() - state.lastOrientationTs < 1500) return;
+        const now = performance.now();
+        const dt = lastMotionTs ? Math.min((now - lastMotionTs) / 1000, 0.05) : 0.016;
+        lastMotionTs = now;
+        const rAlpha = THREE.MathUtils.degToRad(e.rotationRate.alpha || 0);
+        const rBeta = THREE.MathUtils.degToRad(e.rotationRate.beta || 0);
+        if (Math.abs(rAlpha) < 0.002 && Math.abs(rBeta) < 0.002) return;
+        if (state.gyroMode !== 'motion') {
+          state.gyroMode = 'motion';
+          gyroStatusEl.textContent = 'Sensor: Motion Fallback LIVE';
+          setGyroPill('MOTION', 'border-cyan-500/60 text-cyan-300');
+        }
+        state.lon += rBeta * dt;
+        state.lat = THREE.MathUtils.clamp(state.lat + rAlpha * dt, -Math.PI / 2.2, Math.PI / 2.2);
+      }
+
+      function attachSensorListenersOnce() {
+        if (state.listenersAttached) return;
+        state.listenersAttached = true;
+        window.addEventListener('deviceorientation', handleDeviceOrientation, true);
+        window.addEventListener('devicemotion', handleDeviceMotion, true);
+        // 1.5-second watchdog: if deviceorientation never yields non-null alpha/beta/gamma
+        if (sensorWatchdogTimer) clearTimeout(sensorWatchdogTimer);
+        sensorWatchdogTimer = setTimeout(() => {
+          if (state.lastOrientationTs === 0 && state.gyroMode === 'none') {
+            gyroStatusEl.textContent = 'Sensor: No orientation data (motion/drag fallback)';
+            setGyroPill('NO SENSOR', 'border-amber-500/60 text-amber-300');
           }
-          if (audioCtx && audioCtx.state === 'suspended') audioCtx.resume();
-        } catch (e) { /* Ignore */ }
+        }, 1500);
       }
 
-      function playRadioBeep() {
-        if (state.muted || !audioCtx || !state.radioFilter) return;
-        const now = audioCtx.currentTime;
-        const osc = audioCtx.createOscillator();
-        const gain = audioCtx.createGain();
-        osc.type = 'sine';
-        osc.frequency.setValueAtTime(1150, now);
-        osc.frequency.setValueAtTime(1450, now + 0.05);
-        gain.gain.setValueAtTime(0.06, now);
-        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.12);
-        osc.connect(gain);
-        gain.connect(audioCtx.destination);
-        osc.start(now);
-        osc.stop(now + 0.13);
-      }
-
-      function speakMilitary(text) {
-        if (state.muted || !('speechSynthesis' in window)) return;
+      function requestGyroPermission() {
         try {
-          playRadioBeep();
-          window.speechSynthesis.cancel();
-          const utter = new SpeechSynthesisUtterance(text);
-          utter.lang = 'en-US';
-          utter.rate = 0.94;
-          utter.pitch = 0.78;
-          utter.volume = 1.0;
-          const voices = window.speechSynthesis.getVoices();
-          const preferred = voices.find(v => /en/i.test(v.lang) && /male|david|daniel|alex|google us english|aaron/i.test(v.name))
-            || voices.find(v => /en-US|en-GB/i.test(v.lang))
-            || voices[0];
-          if (preferred) utter.voice = preferred;
-          window.speechSynthesis.speak(utter);
-        } catch (e) { /* Ignore TTS errors on restricted browsers */ }
-      }
+          const needsOrientPerm = typeof DeviceOrientationEvent !== 'undefined' && typeof DeviceOrientationEvent.requestPermission === 'function';
+          const needsMotionPerm = typeof DeviceMotionEvent !== 'undefined' && typeof DeviceMotionEvent.requestPermission === 'function';
 
-      function getFullInvitationSpeech() {
-        return `Top Secret. Military Operation. Mission: The Park VR Antwerp. ` +
-          `Dear Recruit, this Christmas, you have been selected for a very special mission. ` +
-          `Your assignment: enter the virtual battlefield, grab your equipment and prove your shooting skills. ` +
-          `Location: The Park VR Antwerp, Zuidkaai, Antwerp. ` +
-          `Date: ${state.date}. ` +
-          `Time: ${state.time}. ` +
-          `Objective: Survive, shoot and have fun! ` +
-          `Mission status: Accepted. ` +
-          `Merry Christmas, soldier. Your mission starts soon!`;
-      }
+          if (needsOrientPerm) {
+            // Must be called synchronously inside the user gesture click handler
+            const pOrient = DeviceOrientationEvent.requestPermission();
+            const pMotion = needsMotionPerm ? DeviceMotionEvent.requestPermission().catch(() => 'denied') : Promise.resolve('granted');
 
-      function readCurrentPhaseAloud() {
-        ensureAudio();
-        if (state.scenePhase === 'COUNTDOWN') {
-          speakMilitary(`${state.countdownRemaining} seconds to prepare. Insert phone into your VR headset, recruit!`);
-        } else if (state.scenePhase === 'RECRUITMENT') {
-          speakMilitary('Attention, recruit. We have a special assignment for you this Christmas.');
-        } else if (state.scenePhase === 'MISSION') {
-          speakMilitary('Training range active. Aim at all five family member targets. Hold your gaze for one point five seconds or tap to fire.');
-        } else if (state.scenePhase === 'INVITATION') {
-          speakMilitary(getFullInvitationSpeech());
-        } else {
-          speakMilitary('Top secret Christmas operation. Tap or gaze at Start Mission to begin the twenty second preparation countdown.');
+            Promise.all([pOrient, pMotion]).then(([resO, resM]) => {
+              if (resO === 'granted' || resM === 'granted') {
+                attachSensorListenersOnce();
+                gyroStatusEl.textContent = 'Sensor: iOS Permission GRANTED';
+                setGyroPill('WAITING…', 'border-emerald-500/50 text-emerald-200');
+                showToast('Gyroscope enabled!');
+              } else {
+                gyroStatusEl.textContent = 'Sensor: Permission DENIED (drag fallback)';
+                setGyroPill('DENIED', 'border-red-500/60 text-red-300');
+                showToast('Gyro denied – drag screen to look around');
+              }
+            }).catch(() => {
+              gyroStatusEl.textContent = 'Sensor: Permission error (drag fallback)';
+              setGyroPill('NO SENSOR', 'border-amber-500/60 text-amber-300');
+            });
+          } else {
+            attachSensorListenersOnce();
+            gyroStatusEl.textContent = 'Sensor: Listening (drag fallback active)';
+            setGyroPill('LISTENING', 'border-yellow-500/50 text-yellow-200');
+          }
+        } catch (err) {
+          gyroStatusEl.textContent = 'Sensor: Unavailable (drag fallback active)';
+          setGyroPill('NO SENSOR', 'border-amber-500/60 text-amber-300');
         }
       }
 
@@ -840,44 +890,125 @@
         {
           id: 1,
           code: 'TARGET #1',
-          name: 'DAD',
-          outfit: 'Cap • Black Jacket • White Shirt',
+          name: 'ERIK',
+          outfit: 'Santa Hat • Red Scarf • Holly Badge',
           crop: { x: 0.22, y: 0.26, w: 0.16, h: 0.40 },
-          colors: { bg: '#1e293b', jacket: '#111827', shirt: '#f8fafc', hat: '#334155', skin: '#e6b89c', glasses: true, bag: false }
+          colors: { bg: '#7f1d1d', jacket: '#b91c1c', shirt: '#f8fafc', hat: 'santa', skin: '#e6b89c', glasses: true, scarf: '#15803d', holly: true }
         },
         {
           id: 2,
           code: 'TARGET #2',
-          name: 'TEEN (BLACK HOODIE)',
-          outfit: 'Black Hoodie • Sunglasses',
+          name: 'KASPER',
+          outfit: 'Elf Hat • Snowflake Sweater',
           crop: { x: 0.34, y: 0.30, w: 0.14, h: 0.36 },
-          colors: { bg: '#1e3a5f', jacket: '#0f172a', shirt: '#0f172a', hat: null, skin: '#e6b89c', glasses: true, bag: false }
+          colors: { bg: '#14532d', jacket: '#b91c1c', shirt: '#15803d', hat: 'elf', skin: '#e6b89c', glasses: true, snowflakes: true }
         },
         {
           id: 3,
           code: 'TARGET #3',
-          name: 'TALLER TEEN (NAVY)',
-          outfit: 'Dark Navy Pullover',
+          name: 'VIKTOR',
+          outfit: 'Reindeer Antlers • Red Scarf',
           crop: { x: 0.44, y: 0.25, w: 0.15, h: 0.38 },
-          colors: { bg: '#172554', jacket: '#1e293b', shirt: '#1e293b', hat: null, skin: '#e6b89c', glasses: false, bag: false }
+          colors: { bg: '#172554', jacket: '#1e3a8a', shirt: '#facc15', hat: 'antlers', skin: '#e6b89c', glasses: false, scarf: '#dc2626', rudolph: true }
         },
         {
           id: 4,
           code: 'TARGET #4',
-          name: 'MOM',
-          outfit: 'Striped Shirt • Yellow Bag',
+          name: 'AN-KATRIEN',
+          outfit: 'Santa Hat • Green/Red Sweater',
           crop: { x: 0.52, y: 0.31, w: 0.14, h: 0.38 },
-          colors: { bg: '#1f2937', jacket: '#e2e8f0', shirt: '#334155', hat: null, skin: '#e6b89c', glasses: true, bag: true, striped: true }
+          colors: { bg: '#14532d', jacket: '#15803d', shirt: '#dc2626', hat: 'santa-sparkle', skin: '#e6b89c', glasses: true, striped: true, baubles: true }
         },
         {
           id: 5,
           code: 'TARGET #5',
-          name: 'TEEN (WARRIORS)',
-          outfit: 'Blue Hoodie • Beige Cap',
+          name: 'OLIVER',
+          outfit: 'Candy-Cane Beanie • X-Mas Hoodie',
           crop: { x: 0.61, y: 0.30, w: 0.15, h: 0.40 },
-          colors: { bg: '#0c4a6e', jacket: '#1d4ed8', shirt: '#facc15', hat: '#d6d3d1', skin: '#e6b89c', glasses: true, bag: false }
+          colors: { bg: '#7f1d1d', jacket: '#15803d', shirt: '#dc2626', hat: 'candycane', skin: '#e6b89c', glasses: true, lights: true }
         }
       ];
+
+      function drawFestiveOverlay(ctx, member, frameX, frameY, frameW, frameH) {
+        const cx = frameX + frameW / 2;
+        ctx.save();
+        // Twinkling Christmas border lights around the portrait frame
+        const lightCols = ['#ef4444', '#22c55e', '#facc15', '#38bdf8'];
+        for (let i = 0; i <= 8; i++) {
+          const lx = frameX + (i / 8) * frameW;
+          ctx.fillStyle = lightCols[i % lightCols.length];
+          ctx.beginPath(); ctx.arc(lx, frameY + 6, 4.5, 0, Math.PI * 2); ctx.fill();
+          ctx.fillStyle = lightCols[(i + 2) % lightCols.length];
+          ctx.beginPath(); ctx.arc(lx, frameY + frameH - 6, 4.5, 0, Math.PI * 2); ctx.fill();
+        }
+        // Subtle head/shoulder festive hat & accessory overlay
+        const hat = member.colors.hat;
+        if (hat === 'santa' || hat === 'santa-sparkle') {
+          ctx.fillStyle = '#dc2626';
+          ctx.beginPath();
+          ctx.moveTo(cx - 54, frameY + 86);
+          ctx.quadraticCurveTo(cx - 10, frameY + 12, cx + 68, frameY + 72);
+          ctx.lineTo(cx + 52, frameY + 86);
+          ctx.closePath();
+          ctx.fill();
+          // White fluffy brim
+          ctx.fillStyle = '#f8fafc';
+          ctx.beginPath(); ctx.roundRect(cx - 58, frameY + 78, 116, 18, 9); ctx.fill();
+          // Pom-pom
+          ctx.beginPath(); ctx.arc(cx + 70, frameY + 74, 11, 0, Math.PI * 2); ctx.fill();
+          if (hat === 'santa-sparkle') {
+            ctx.fillStyle = '#facc15';
+            [[-18, 58], [14, 52], [38, 66]].forEach(([ox, oy]) => {
+              ctx.beginPath(); ctx.arc(cx + ox, frameY + oy, 3.5, 0, Math.PI * 2); ctx.fill();
+            });
+          }
+        } else if (hat === 'elf') {
+          ctx.fillStyle = '#15803d';
+          ctx.beginPath();
+          ctx.moveTo(cx - 50, frameY + 88);
+          ctx.quadraticCurveTo(cx - 4, frameY + 16, cx + 64, frameY + 62);
+          ctx.lineTo(cx + 48, frameY + 88);
+          ctx.closePath();
+          ctx.fill();
+          ctx.fillStyle = '#dc2626';
+          ctx.beginPath(); ctx.roundRect(cx - 54, frameY + 80, 108, 16, 8); ctx.fill();
+          ctx.fillStyle = '#facc15';
+          ctx.beginPath(); ctx.arc(cx + 66, frameY + 62, 10, 0, Math.PI * 2); ctx.fill();
+        } else if (hat === 'antlers') {
+          ctx.strokeStyle = '#78350f';
+          ctx.lineWidth = 8;
+          ctx.lineCap = 'round';
+          ctx.beginPath(); ctx.moveTo(cx - 32, frameY + 76); ctx.lineTo(cx - 64, frameY + 26); ctx.stroke();
+          ctx.beginPath(); ctx.moveTo(cx - 48, frameY + 52); ctx.lineTo(cx - 30, frameY + 38); ctx.stroke();
+          ctx.beginPath(); ctx.moveTo(cx + 32, frameY + 76); ctx.lineTo(cx + 64, frameY + 26); ctx.stroke();
+          ctx.beginPath(); ctx.moveTo(cx + 48, frameY + 52); ctx.lineTo(cx + 30, frameY + 38); ctx.stroke();
+          // Red Rudolph glow accent at forehead badge
+          ctx.fillStyle = '#ef4444';
+          ctx.beginPath(); ctx.arc(cx, frameY + 72, 8, 0, Math.PI * 2); ctx.fill();
+        } else if (hat === 'candycane') {
+          ctx.fillStyle = '#dc2626';
+          ctx.beginPath(); ctx.arc(cx, frameY + 86, 52, Math.PI, 0); ctx.fill();
+          ctx.strokeStyle = '#f8fafc';
+          ctx.lineWidth = 8;
+          for (let sx = -32; sx <= 32; sx += 22) {
+            ctx.beginPath(); ctx.moveTo(cx + sx - 8, frameY + 86); ctx.lineTo(cx + sx + 10, frameY + 42); ctx.stroke();
+          }
+          ctx.fillStyle = '#f8fafc';
+          ctx.beginPath(); ctx.roundRect(cx - 56, frameY + 78, 112, 16, 8); ctx.fill();
+          ctx.fillStyle = '#22c55e';
+          ctx.beginPath(); ctx.arc(cx, frameY + 30, 10, 0, Math.PI * 2); ctx.fill();
+        }
+
+        // Holly badge on Erik / chest corner
+        if (member.colors.holly) {
+          ctx.fillStyle = '#15803d';
+          ctx.beginPath(); ctx.ellipse(frameX + 42, frameY + 340, 16, 8, -0.5, 0, Math.PI * 2); ctx.fill();
+          ctx.beginPath(); ctx.ellipse(frameX + 66, frameY + 340, 16, 8, 0.5, 0, Math.PI * 2); ctx.fill();
+          ctx.fillStyle = '#ef4444';
+          ctx.beginPath(); ctx.arc(frameX + 54, frameY + 344, 6, 0, Math.PI * 2); ctx.fill();
+        }
+        ctx.restore();
+      }
 
       function buildMemberTargetTexture(member, imgEl) {
         const c = document.createElement('canvas');
@@ -885,8 +1016,8 @@
         c.height = 512;
         const ctx = c.getContext('2d');
 
-        // Tactical frame background
-        ctx.fillStyle = '#0f172a';
+        // Tactical Christmas frame background
+        ctx.fillStyle = '#071412';
         ctx.fillRect(0, 0, c.width, c.height);
 
         const frameX = 18, frameY = 46, frameW = 384, frameH = 400;
@@ -902,7 +1033,6 @@
           ctx.beginPath();
           ctx.rect(frameX, frameY, frameW, frameH);
           ctx.clip();
-          // Cover-fit cropped portrait into the target window
           const scale = Math.max(frameW / sw, frameH / sh);
           const dw = sw * scale;
           const dh = sh * scale;
@@ -911,59 +1041,48 @@
           ctx.drawImage(imgEl, sx, sy, sw, sh, dx, dy, dw, dh);
           ctx.restore();
         } else {
-          // Detailed illustrated military target portrait fallback (distinct outfit per member)
+          // Detailed illustrated Christmas outfit portrait fallback
           const col = member.colors;
           ctx.save();
           ctx.beginPath();
           ctx.rect(frameX, frameY, frameW, frameH);
           ctx.clip();
 
-          // Waterfront sky & ocean backdrop
+          // Festive winter night backdrop
           const grad = ctx.createLinearGradient(0, frameY, 0, frameY + frameH);
-          grad.addColorStop(0, '#38bdf8');
-          grad.addColorStop(0.55, '#bae6fd');
-          grad.addColorStop(0.56, '#0284c7');
-          grad.addColorStop(1, '#0f172a');
+          grad.addColorStop(0, col.bg);
+          grad.addColorStop(1, '#090d16');
           ctx.fillStyle = grad;
           ctx.fillRect(frameX, frameY, frameW, frameH);
 
-          // Shoulders / torso
+          // Shoulders / Christmas sweater or hoodie
           ctx.fillStyle = col.jacket;
           ctx.beginPath();
           ctx.roundRect(102, 240, 216, 220, 48);
           ctx.fill();
 
           if (col.striped) {
-            ctx.fillStyle = '#0f172a';
-            for (let sy = 258; sy < 440; sy += 22) {
-              ctx.fillRect(102, sy, 216, 8);
-            }
-          } else if (member.id === 1) {
-            // Dad's white inner shirt
-            ctx.fillStyle = col.shirt;
-            ctx.fillRect(168, 244, 84, 210);
-          } else if (member.id === 5) {
-            // Warriors gold emblem hint
+            ctx.fillStyle = '#dc2626';
+            for (let sy = 258; sy < 440; sy += 24) ctx.fillRect(102, sy, 216, 10);
             ctx.fillStyle = '#facc15';
-            ctx.beginPath();
-            ctx.arc(210, 326, 36, 0, Math.PI * 2);
-            ctx.fill();
-            ctx.fillStyle = '#1d4ed8';
-            ctx.beginPath();
-            ctx.arc(210, 326, 24, 0, Math.PI * 2);
-            ctx.fill();
+            ctx.beginPath(); ctx.arc(165, 315, 10, 0, Math.PI * 2); ctx.fill();
+            ctx.beginPath(); ctx.arc(255, 345, 10, 0, Math.PI * 2); ctx.fill();
+          } else if (col.snowflakes) {
+            ctx.fillStyle = '#f8fafc';
+            [[160, 290], [260, 300], [210, 340], [150, 380], [265, 390]].forEach(([fx, fy]) => {
+              ctx.font = 'bold 24px sans-serif'; ctx.textAlign = 'center'; ctx.fillText('❄', fx, fy);
+            });
+          } else if (col.lights) {
+            ['#ef4444', '#facc15', '#38bdf8', '#f8fafc'].forEach((lc, li) => {
+              ctx.fillStyle = lc;
+              ctx.beginPath(); ctx.arc(140 + li * 45, 315 + (li % 2) * 14, 9, 0, Math.PI * 2); ctx.fill();
+            });
           }
 
-          if (col.bag) {
-            // Mom's yellow crossbody strap & bag
-            ctx.strokeStyle = '#ca8a04';
-            ctx.lineWidth = 8;
-            ctx.beginPath();
-            ctx.moveTo(138, 244);
-            ctx.lineTo(270, 420);
-            ctx.stroke();
-            ctx.fillStyle = '#eab308';
-            ctx.fillRect(236, 376, 62, 50);
+          if (col.scarf) {
+            ctx.fillStyle = col.scarf;
+            ctx.beginPath(); ctx.roundRect(156, 232, 108, 28, 10); ctx.fill();
+            ctx.fillRect(228, 248, 26, 78);
           }
 
           // Neck & Head
@@ -973,21 +1092,13 @@
           ctx.ellipse(210, 166, 56, 68, 0, 0, Math.PI * 2);
           ctx.fill();
 
-          // Hair / Hat
-          if (col.hat) {
-            ctx.fillStyle = col.hat;
-            ctx.beginPath();
-            ctx.arc(210, 144, 58, Math.PI, 0);
-            ctx.fill();
-            ctx.fillRect(142, 134, 136, 16);
-          } else {
-            ctx.fillStyle = member.id === 3 ? '#7c4a2d' : '#292524';
-            ctx.beginPath();
-            ctx.arc(210, 138, 57, Math.PI * 0.92, Math.PI * 0.08);
-            ctx.fill();
-          }
+          // Hair
+          ctx.fillStyle = member.id === 3 ? '#7c4a2d' : '#292524';
+          ctx.beginPath();
+          ctx.arc(210, 138, 57, Math.PI * 0.92, Math.PI * 0.08);
+          ctx.fill();
 
-          // Sunglasses
+          // Sunglasses / Eyes
           if (col.glasses) {
             ctx.fillStyle = member.id === 5 ? '#facc15' : '#09090b';
             ctx.fillRect(166, 152, 38, 22);
@@ -997,6 +1108,12 @@
             ctx.fillStyle = '#1e293b';
             ctx.beginPath(); ctx.arc(188, 164, 5, 0, Math.PI * 2); ctx.fill();
             ctx.beginPath(); ctx.arc(232, 164, 5, 0, Math.PI * 2); ctx.fill();
+          }
+
+          // Rudolph nose for Viktor
+          if (col.rudolph) {
+            ctx.fillStyle = '#ef4444';
+            ctx.beginPath(); ctx.arc(210, 178, 8, 0, Math.PI * 2); ctx.fill();
           }
 
           // Smile
@@ -1009,33 +1126,36 @@
           ctx.restore();
         }
 
+        // Festive Christmas hat, scarf, holly & twinkling lights overlay
+        drawFestiveOverlay(ctx, member, frameX, frameY, frameW, frameH);
+
         // Tactical red bullseye overlay
-        ctx.strokeStyle = 'rgba(239, 68, 68, 0.72)';
-        ctx.lineWidth = 4;
+        ctx.strokeStyle = 'rgba(239, 68, 68, 0.65)';
+        ctx.lineWidth = 3.5;
         [46, 98, 150].forEach(r => {
           ctx.beginPath();
           ctx.arc(210, 240, r, 0, Math.PI * 2);
           ctx.stroke();
         });
-        ctx.strokeStyle = 'rgba(250, 204, 21, 0.85)';
+        ctx.strokeStyle = 'rgba(250, 204, 21, 0.82)';
         ctx.lineWidth = 2;
         ctx.beginPath();
         ctx.moveTo(210, frameY + 12); ctx.lineTo(210, frameY + frameH - 12);
         ctx.moveTo(frameX + 12, 240); ctx.lineTo(frameX + frameW - 12, 240);
         ctx.stroke();
 
-        // Top tactical header
-        ctx.fillStyle = 'rgba(2, 6, 23, 0.92)';
+        // Top tactical Christmas nameplate
+        ctx.fillStyle = 'rgba(127, 29, 29, 0.94)';
         ctx.fillRect(0, 0, c.width, 44);
         ctx.fillStyle = '#facc15';
-        ctx.font = 'bold 20px monospace';
+        ctx.font = 'bold 21px monospace';
         ctx.textAlign = 'center';
-        ctx.fillText(`★ ${member.code}: ${member.name} ★`, 210, 29);
+        ctx.fillText(`🎄 ${member.code}: ${member.name} 🎄`, 210, 29);
 
         // Bottom tactical label
         ctx.fillStyle = 'rgba(2, 6, 23, 0.94)';
         ctx.fillRect(0, 448, c.width, 64);
-        ctx.fillStyle = '#94a3b8';
+        ctx.fillStyle = '#cbd5e1';
         ctx.font = 'bold 14px sans-serif';
         ctx.fillText(member.outfit, 210, 472);
         ctx.fillStyle = '#34d399';
@@ -1082,7 +1202,7 @@
         });
         const board = new THREE.Mesh(new THREE.PlaneGeometry(1.78, 2.16), boardMat);
         board.position.y = pos.y;
-        board.userData = { targetIndex: idx, label: `${member.code} (${member.name})` };
+        board.userData = { targetIndex: idx, label: member.name };
         group.add(board);
         targetHitMeshes.push(board);
 
@@ -1416,8 +1536,9 @@
       }
 
       function startMission() {
-        ensureAudio();
+        // Call iOS permission synchronously FIRST before any async work or timers
         requestGyroPermission();
+        ensureAudio();
         state.vrMode = true;
         applyVrModeUI();
         try {
@@ -1483,7 +1604,8 @@
             targetsHitEl.textContent = String(state.targetsHit);
             playTargetPing();
             spawnBurst(hits[0].point, 32, [0xfacc15, 0xef4444, 0xffffff]);
-            speakMilitary(`${hits[0].object.userData.label} neutralized. ${state.targetsHit} of ${state.totalTargets} cleared.`);
+            showToast(`TARGET HIT: ${hits[0].object.userData.label}! (${state.targetsHit}/${state.totalTargets})`);
+            speakMilitary(`Target hit: ${hits[0].object.userData.label}! ${state.targetsHit} of ${state.totalTargets} cleared.`);
             state.gazeKey = null;
             state.gazeTime = 0;
             if (state.targetsHit >= state.totalTargets) {
@@ -1602,19 +1724,20 @@
           const el = document.elementFromPoint(px, py);
           if (!el) continue;
           const btn = el.closest('[data-gaze-action]');
-          if (btn && btn.offsetParent !== null) return btn;
-        }
-        return null;
-      }
+        // 1. Update main camera orientation (proper ZXY Euler -> Quaternion with screen orientation compensation)
+        if (state.gyroMode === 'orientation' && latestAlpha !== null && !isDragging) {
+          const alpha = THREE.MathUtils.degToRad(latestAlpha);
+          const beta = THREE.MathUtils.degToRad(latestBeta);
+          const gamma = THREE.MathUtils.degToRad(latestGamma);
+          const orient = THREE.MathUtils.degToRad(screenOrient || 0);
 
-      function animate(now) {
-        requestAnimationFrame(animate);
-        const dt = Math.min((now - lastTime) / 1000, 0.05);
-        lastTime = now;
-        const tSec = now * 0.001;
+          euler.set(beta, alpha, -gamma, 'YXZ');
+          deviceQuat.setFromEuler(euler);
+          deviceQuat.multiply(q1);
+          deviceQuat.multiply(q0.setFromAxisAngle(zee, -orient));
+          orientQuat.setFromAxisAngle(yAxis, state.yawOffset);
+          deviceQuat.premultiply(orientQuat);
 
-        // 1. Update main camera orientation
-        if (state.gyroMode === 'orientation' && !isDragging) {
           camera.quaternion.slerp(deviceQuat, 0.35);
         } else {
           lookEuler.set(state.lat, state.lon, 0, 'YXZ');
