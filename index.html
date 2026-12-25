@@ -4,9 +4,9 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
   <title>TOP SECRET – The Park VR Antwerp | 360° Christmas Mission</title>
-  <!-- Tailwind CSS for clean, responsive HUD styling -->
+  <!-- Tailwind CSS for responsive HUD styling -->
   <script src="https://cdn.tailwindcss.com"></script>
-  <!-- Three.js r128 from CDN (reliable global build for mobile & iFrame compatibility) -->
+  <!-- Three.js r128 from CDN -->
   <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
   <style>
     @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&family=Share+Tech+Mono&display=swap');
@@ -29,7 +29,7 @@
     /* Stereoscopic SBS center divider */
     #vr-divider {
       position: fixed; top: 0; bottom: 0; left: 50%;
-      width: 2px; background: rgba(255, 255, 255, 0.25);
+      width: 2px; background: rgba(255, 255, 255, 0.28);
       transform: translateX(-50%); z-index: 15;
       pointer-events: none; display: none;
       box-shadow: 0 0 8px rgba(0, 0, 0, 0.9);
@@ -73,13 +73,13 @@
       fill: none; stroke-width: 3; stroke-linecap: round;
     }
 
-    /* Subtle CRT/Tactical vignette inside VR panes */
+    /* Subtle tactical vignette inside VR panes */
     .vignette {
       position: absolute; inset: 0; pointer-events: none;
       background: radial-gradient(circle at center, transparent 58%, rgba(0, 0, 0, 0.55) 100%);
     }
 
-    /* Holographic Invitation Card (mirrored in both eyes in VR mode) */
+    /* Holographic Briefing / Invitation Card (mirrored in both eyes in VR mode) */
     .holo-card {
       pointer-events: auto;
       background: linear-gradient(155deg, rgba(6, 20, 16, 0.92), rgba(10, 18, 28, 0.94));
@@ -97,7 +97,7 @@
       color: #e2e8f0;
     }
     body.vr-active .holo-card {
-      width: 92%; max-width: 320px;
+      width: 92%; max-width: 310px;
       padding: 12px 14px; font-size: 11px; line-height: 1.32;
       max-height: 84vh;
     }
@@ -109,17 +109,12 @@
       opacity: 0; pointer-events: none; transition: opacity 0.08s ease-out;
     }
 
-    /* Subtle festive glow animation */
     @keyframes pulseBorder {
       0%, 100% { border-color: rgba(234, 179, 8, 0.55); }
       50% { border-color: rgba(239, 68, 68, 0.75); }
     }
     .pulse-tactical { animation: pulseBorder 2.6s ease-in-out infinite; }
-
-    /* Custom range slider */
-    input[type="range"] {
-      accent-color: #eab308;
-    }
+    input[type="range"] { accent-color: #eab308; }
   </style>
 </head>
 <body>
@@ -134,7 +129,7 @@
 
   <!-- Dual-Eye HUD Layer (Mirrors reticle & invitation in both eyes in SBS VR mode) -->
   <div id="eye-hud-layer">
-    <!-- Left Eye Pane (also used as main single-view pane in Mono mode) -->
+    <!-- Left Eye Pane (also main pane in Single mode) -->
     <div class="eye-pane left-eye">
       <div class="vignette"></div>
       <div class="reticle-wrap" id="reticle-left" style="opacity:0;">
@@ -163,14 +158,14 @@
     </div>
   </div>
 
-  <!-- Top Tactical Controls Bar (minimal, unobtrusive during gameplay) -->
+  <!-- Top Tactical Controls Bar -->
   <div id="top-bar" class="fixed top-2 left-2 right-2 z-30 flex items-center justify-between gap-2 pointer-events-none">
     <div class="flex items-center gap-2 pointer-events-auto">
       <div id="hud-status" class="hidden px-3 py-1.5 rounded-lg bg-slate-950/75 border border-emerald-500/40 backdrop-blur-md text-xs font-mono-tech text-emerald-300 shadow-lg">
         TARGETS: <span id="targets-hit" class="text-yellow-300 font-bold">0</span>/<span id="targets-total">5</span>
       </div>
       <button id="btn-skip" class="hidden px-2.5 py-1.5 rounded-lg bg-slate-900/80 hover:bg-slate-800 border border-yellow-500/40 text-yellow-300 text-xs font-semibold backdrop-blur-md transition cursor-pointer">
-        Skip to Briefing ▸
+        Skip ▸
       </button>
     </div>
 
@@ -182,7 +177,7 @@
         ⚙️
       </button>
       <button id="btn-vr-toggle" class="px-3 py-1.5 rounded-lg bg-emerald-700/85 hover:bg-emerald-600 border border-emerald-400/60 text-white text-xs font-bold tracking-wide shadow-lg backdrop-blur-md transition cursor-pointer">
-        VR MODE (SBS)
+        DOUBLE VR
       </button>
       <button id="btn-fullscreen" title="Fullscreen" class="px-2.5 py-1.5 rounded-lg bg-slate-950/75 hover:bg-slate-800 border border-slate-700/80 text-slate-200 text-xs font-semibold backdrop-blur-md transition cursor-pointer">
         ⛶
@@ -190,10 +185,10 @@
     </div>
   </div>
 
-  <!-- Quick Settings Drawer (IPD Calibration & Event Details) -->
-  <div id="settings-drawer" class="hidden fixed top-14 right-2 z-40 w-72 max-w-[92vw] rounded-xl bg-slate-950/92 border border-yellow-500/40 backdrop-blur-xl p-4 shadow-2xl">
+  <!-- Settings & Gyro Diagnostics Drawer -->
+  <div id="settings-drawer" class="hidden fixed top-14 right-2 z-40 w-80 max-w-[94vw] rounded-xl bg-slate-950/94 border border-yellow-500/40 backdrop-blur-xl p-4 shadow-2xl">
     <div class="flex items-center justify-between mb-3">
-      <span class="font-mono-tech text-xs text-yellow-400 tracking-wider font-bold">VR & MISSION CONFIG</span>
+      <span class="font-mono-tech text-xs text-yellow-400 tracking-wider font-bold">VR & GYRO DIAGNOSTICS</span>
       <button id="btn-close-settings" class="text-slate-400 hover:text-white text-sm px-1 cursor-pointer">✕</button>
     </div>
     <div class="space-y-3 text-xs">
@@ -212,11 +207,16 @@
         <label class="block text-slate-300 mb-1">Time</label>
         <input id="cfg-time" type="text" placeholder="[INSERT TIME]" class="w-full px-2.5 py-1.5 rounded-lg bg-slate-900 border border-slate-700 text-slate-100 focus:outline-none focus:border-yellow-400" />
       </div>
-      <div class="pt-1 border-t border-slate-800 flex gap-2">
-        <button id="btn-recenter" class="flex-1 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 font-semibold cursor-pointer">Recenter View</button>
-        <button id="btn-replay-small" class="flex-1 py-1.5 rounded-lg bg-red-800/80 hover:bg-red-700 text-white font-semibold cursor-pointer">Replay</button>
+      <div class="pt-2 border-t border-slate-800 grid grid-cols-2 gap-2">
+        <button id="btn-enable-gyro" class="py-1.5 rounded-lg bg-emerald-700/85 hover:bg-emerald-600 text-white font-semibold cursor-pointer">Enable Gyro</button>
+        <button id="btn-recenter" class="py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 font-semibold cursor-pointer">Recenter View</button>
       </div>
-      <p id="gyro-status" class="text-[11px] text-slate-400 font-mono-tech">Controls: Drag/Touch or Gyro</p>
+      <button id="btn-replay-small" class="w-full py-1.5 rounded-lg bg-red-800/80 hover:bg-red-700 text-white font-semibold cursor-pointer">Replay Mission</button>
+      <div class="rounded-lg bg-slate-900/90 border border-slate-800 p-2 font-mono-tech text-[11px] space-y-1">
+        <div id="gyro-status" class="text-emerald-300">Sensor: Waiting for start…</div>
+        <div id="gyro-readout" class="text-slate-400">α: –  β: –  γ: –</div>
+        <div id="gyro-warning" class="hidden text-amber-300 leading-snug pt-1"></div>
+      </div>
     </div>
   </div>
 
@@ -229,12 +229,15 @@
       <h1 class="text-2xl sm:text-3xl font-extrabold text-transparent bg-clip-text bg-gradient-to-r from-yellow-300 via-amber-200 to-emerald-300 tracking-tight mb-1">
         THE PARK VR ANTWERP
       </h1>
-      <p class="text-xs font-mono-tech text-emerald-300/90 mb-4">
+      <p class="text-xs font-mono-tech text-emerald-300/90 mb-3">
         ZUIDKAAI, ANTWERP • 360° STEREOSCOPIC VR
       </p>
-      <p class="text-sm text-slate-300 mb-5 leading-relaxed">
-        You have been recruited for a classified festive mission. Insert your phone into a Google Cardboard-style headset and tap <span class="text-yellow-300 font-semibold">VR MODE</span>, or explore directly in 360°.
+      <p class="text-sm text-slate-300 mb-4 leading-relaxed">
+        Starts directly in <span class="text-yellow-300 font-semibold">Double-Screen (SBS) VR Mode</span> for Google Cardboard headsets and requests iPhone motion access. You can toggle back to Single View anytime.
       </p>
+
+      <!-- HTTP / In-App Browser warning banner (shown automatically if detected) -->
+      <div id="env-warning" class="hidden mb-4 p-2.5 rounded-lg bg-amber-950/80 border border-amber-500/50 text-amber-200 text-[11px] text-left leading-snug"></div>
 
       <!-- Quick Event Customizer -->
       <div class="grid grid-cols-2 gap-2.5 mb-5 text-left">
@@ -249,15 +252,15 @@
       </div>
 
       <button id="btn-start" class="w-full py-3.5 rounded-xl bg-gradient-to-r from-emerald-600 via-emerald-500 to-yellow-500 hover:from-emerald-500 hover:to-yellow-400 text-slate-950 font-extrabold text-base tracking-wider shadow-lg shadow-emerald-900/50 transition transform active:scale-[0.98] cursor-pointer mb-3">
-        ▶ START MISSION
+        ▶ START MISSION (SBS VR)
       </button>
 
       <div class="flex gap-2 justify-center text-[11px] text-slate-400 font-mono-tech">
-        <span>🎧 Audio Recommended</span>
+        <span>🎧 Audio</span>
         <span>•</span>
-        <span>📱 Gyro + Touch</span>
+        <span>📱 iOS Gyro + Fallback</span>
         <span>•</span>
-        <span>🥽 SBS Cardboard</span>
+        <span>🥽 SBS Default</span>
       </div>
     </div>
   </div>
@@ -270,35 +273,37 @@
       'use strict';
 
       // =========================================================================
-      // 1. STATE & URL PARAMETERS
+      // 1. STATE, URL PARAMETERS & ENVIRONMENT DIAGNOSTICS
       // =========================================================================
       const urlParams = new URLSearchParams(window.location.search);
       const state = {
         scenePhase: 'START', // 'START' | 'RECRUITMENT' | 'MISSION' | 'INVITATION'
-        vrMode: false,
+        vrMode: true,        // Default to Double-Screen SBS VR Mode
         muted: false,
         ipd: 0.064,
         date: urlParams.get('date') || '[INSERT DATE]',
         time: urlParams.get('time') || '[INSERT TIME]',
         targetsHit: 0,
         totalTargets: 5,
-        gyroActive: false,
-        gyroAvailable: false,
-        // Manual look angles (radians) for desktop mouse / touch fallback
+        // Sensor state
+        gyroMode: 'none',    // 'none' | 'orientation' | 'motion'
+        listenersAttached: false,
+        lastOrientationTs: 0,
+        // Manual look angles (radians) for mouse/touch drag fallback
         lon: 0,
         lat: 0,
         yawOffset: 0,
-        // Gaze lock tracking (for hands-free Cardboard shooting)
+        // Gaze lock tracking
         gazeTarget: null,
         gazeTime: 0,
-        gazeDuration: 1.5, // seconds
-        missionTransition: 0, // 0 = peaceful park, 1 = military training zone
-        startedAt: 0
+        gazeDuration: 1.5,
+        missionTransition: 0
       };
 
-      // DOM elements
+      // DOM refs
       const canvas = document.getElementById('vr-canvas');
       const startScreen = document.getElementById('start-screen');
+      const envWarning = document.getElementById('env-warning');
       const btnStart = document.getElementById('btn-start');
       const btnVrToggle = document.getElementById('btn-vr-toggle');
       const btnFullscreen = document.getElementById('btn-fullscreen');
@@ -306,6 +311,7 @@
       const btnSettings = document.getElementById('btn-settings');
       const btnCloseSettings = document.getElementById('btn-close-settings');
       const settingsDrawer = document.getElementById('settings-drawer');
+      const btnEnableGyro = document.getElementById('btn-enable-gyro');
       const btnRecenter = document.getElementById('btn-recenter');
       const btnReplaySmall = document.getElementById('btn-replay-small');
       const btnSkip = document.getElementById('btn-skip');
@@ -319,12 +325,36 @@
       const cfgDateInput = document.getElementById('cfg-date');
       const cfgTimeInput = document.getElementById('cfg-time');
       const gyroStatusEl = document.getElementById('gyro-status');
+      const gyroReadoutEl = document.getElementById('gyro-readout');
+      const gyroWarningEl = document.getElementById('gyro-warning');
       const muzzleFlashEl = document.getElementById('muzzle-flash');
       const toastEl = document.getElementById('toast');
       const reticles = [document.getElementById('reticle-left'), document.getElementById('reticle-right')];
       const gazeCircles = reticles.map(r => r.querySelector('.gaze-progress'));
       const briefingSlots = Array.from(document.querySelectorAll('.briefing-slot'));
       const invitationSlots = Array.from(document.querySelectorAll('.invitation-slot'));
+
+      // Detect HTTP (non-secure) or in-app browsers that block iOS motion sensors
+      function checkEnvironmentDiagnostics() {
+        const isSecure = window.isSecureContext || location.hostname === 'localhost' || location.hostname === '127.0.0.1';
+        const ua = navigator.userAgent || '';
+        const isInApp = /Instagram|FBAN|FBAV|WhatsApp|Messenger|TikTok|Snapchat|Line/i.test(ua);
+        const notes = [];
+        if (!isSecure) {
+          notes.push('This page is not running over HTTPS. iPhone Safari requires https:// for gyroscope access.');
+        }
+        if (isInApp) {
+          notes.push('In-app browser detected. Tap ••• or Share → "Open in Safari" for gyroscope tracking.');
+        }
+        if (notes.length > 0) {
+          const msg = notes.join(' ');
+          envWarning.textContent = '⚠ ' + msg;
+          envWarning.classList.remove('hidden');
+          gyroWarningEl.textContent = '⚠ ' + msg;
+          gyroWarningEl.classList.remove('hidden');
+        }
+      }
+      checkEnvironmentDiagnostics();
 
       // Sync date/time inputs
       startDateInput.value = state.date === '[INSERT DATE]' ? '' : state.date;
@@ -356,6 +386,14 @@
         toastTimer = setTimeout(() => { toastEl.style.opacity = '0'; }, 2600);
       }
 
+      // Sync VR mode CSS & button state
+      function applyVrModeUI() {
+        document.body.classList.toggle('vr-active', state.vrMode);
+        btnVrToggle.textContent = state.vrMode ? 'SINGLE VIEW' : 'DOUBLE VR';
+        btnVrToggle.classList.toggle('bg-red-700/90', state.vrMode);
+        btnVrToggle.classList.toggle('bg-emerald-700/85', !state.vrMode);
+      }
+
       // =========================================================================
       // 2. WEB AUDIO SYNTH & SPEECH SYNTHESIS
       // =========================================================================
@@ -367,13 +405,12 @@
             if (AC) audioCtx = new AC();
           }
           if (audioCtx && audioCtx.state === 'suspended') audioCtx.resume();
-        } catch (e) { /* Ignore audio init errors */ }
+        } catch (e) { /* Ignore audio errors */ }
       }
 
       function playGunshot() {
         if (state.muted || !audioCtx) return;
         const now = audioCtx.currentTime;
-        // Filtered noise burst for gunshot
         const bufferSize = Math.floor(audioCtx.sampleRate * 0.18);
         const buffer = audioCtx.createBuffer(1, bufferSize, audioCtx.sampleRate);
         const data = buffer.getChannelData(0);
@@ -393,19 +430,6 @@
         filter.connect(gain);
         gain.connect(audioCtx.destination);
         noise.start(now);
-
-        // Metallic punch
-        const osc = audioCtx.createOscillator();
-        const og = audioCtx.createGain();
-        osc.type = 'triangle';
-        osc.frequency.setValueAtTime(150, now);
-        osc.frequency.exponentialRampToValueAtTime(38, now + 0.1);
-        og.gain.setValueAtTime(0.35, now);
-        og.gain.exponentialRampToValueAtTime(0.01, now + 0.1);
-        osc.connect(og);
-        og.connect(audioCtx.destination);
-        osc.start(now);
-        osc.stop(now + 0.11);
       }
 
       function playTargetPing() {
@@ -444,8 +468,7 @@
       function playVictoryChime() {
         if (state.muted || !audioCtx) return;
         const now = audioCtx.currentTime;
-        const notes = [523.25, 659.25, 783.99, 1046.5]; // C5 E5 G5 C6
-        notes.forEach((freq, idx) => {
+        [523.25, 659.25, 783.99, 1046.5].forEach((freq, idx) => {
           const osc = audioCtx.createOscillator();
           const gain = audioCtx.createGain();
           osc.type = 'triangle';
@@ -473,18 +496,19 @@
       }
 
       // =========================================================================
-      // 3. THREE.JS SCENE, RENDERER & STEREO CAMERA SETUP
+      // 3. THREE.JS SCENE, SINGLE SOURCE-OF-TRUTH CAMERA & DEDICATED EYE CAMERAS
       // =========================================================================
       const scene = new THREE.Scene();
       scene.background = new THREE.Color(0x0b1628);
       scene.fog = new THREE.FogExp2(0x0c192c, 0.017);
 
+      // Single source-of-truth main camera
       const camera = new THREE.PerspectiveCamera(75, window.innerWidth / window.innerHeight, 0.1, 220);
-      camera.position.set(0, 1.65, 0); // Human eye height
+      camera.position.set(0, 1.65, 0);
 
-      const stereoCamera = new THREE.StereoCamera();
-      stereoCamera.aspect = 0.5;
-      stereoCamera.eyeSep = state.ipd;
+      // Dedicated left and right eye cameras (updated directly from main camera every frame)
+      const leftCamera = new THREE.PerspectiveCamera(75, 0.5, 0.1, 220);
+      const rightCamera = new THREE.PerspectiveCamera(75, 0.5, 0.1, 220);
 
       const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' });
       renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
@@ -493,12 +517,11 @@
       renderer.shadowMap.type = THREE.PCFSoftShadowMap;
       renderer.outputEncoding = THREE.sRGBEncoding;
 
-      // Raycaster for shooting & gaze-lock aiming
       const raycaster = new THREE.Raycaster();
       const centerNDC = new THREE.Vector2(0, 0);
 
       // =========================================================================
-      // 4. LIGHTING (Peaceful Christmas Twilight -> Tactical Shift)
+      // 4. LIGHTING
       // =========================================================================
       const hemiLight = new THREE.HemisphereLight(0x88b4e8, 0x1a2820, 0.65);
       scene.add(hemiLight);
@@ -517,11 +540,9 @@
       moonLight.shadow.camera.bottom = -d;
       scene.add(moonLight);
 
-      // Tactical sweeping spotlights (activated in Scene 2)
       const spotLights = [];
-      const spotColors = [0xef4444, 0x22c55e, 0xfacc15];
-      for (let i = 0; i < 3; i++) {
-        const sLight = new THREE.SpotLight(spotColors[i], 0, 55, Math.PI / 6, 0.55, 1.2);
+      [0xef4444, 0x22c55e, 0xfacc15].forEach((col, i) => {
+        const sLight = new THREE.SpotLight(col, 0, 55, Math.PI / 6, 0.55, 1.2);
         const angle = (i - 1) * 1.1 - Math.PI / 2;
         sLight.position.set(Math.cos(angle) * 16, 9, Math.sin(angle) * 16);
         const targetObj = new THREE.Object3D();
@@ -530,36 +551,36 @@
         sLight.target = targetObj;
         scene.add(sLight);
         spotLights.push({ light: sLight, target: targetObj, phase: i * 2.1 });
-      }
+      });
 
       // =========================================================================
-      // 5. ENVIRONMENT: SKY, STARS, SNOW GROUND, GRAVEL PATH
+      // 5. SNOWY PARK ENVIRONMENT
       // =========================================================================
-      // Starfield
+      // Stars
       const starGeo = new THREE.BufferGeometry();
       const starCount = 650;
       const starPos = new Float32Array(starCount * 3);
       for (let i = 0; i < starCount; i++) {
         const r = 90 + Math.random() * 60;
         const theta = Math.random() * Math.PI * 2;
-        const phi = Math.random() * Math.PI * 0.45; // Upper hemisphere
+        const phi = Math.random() * Math.PI * 0.45;
         starPos[i * 3] = r * Math.sin(phi) * Math.cos(theta);
         starPos[i * 3 + 1] = r * Math.cos(phi) + 4;
         starPos[i * 3 + 2] = r * Math.sin(phi) * Math.sin(theta);
       }
       starGeo.setAttribute('position', new THREE.BufferAttribute(starPos, 3));
-      const starMat = new THREE.PointsMaterial({ color: 0xeef6ff, size: 0.65, transparent: true, opacity: 0.85 });
-      scene.add(new THREE.Points(starGeo, starMat));
+      scene.add(new THREE.Points(starGeo, new THREE.PointsMaterial({ color: 0xeef6ff, size: 0.65, transparent: true, opacity: 0.85 })));
 
-      // Ground plane (snowy winter park)
-      const groundGeo = new THREE.CircleGeometry(95, 48);
-      const groundMat = new THREE.MeshStandardMaterial({ color: 0xcbd5e1, roughness: 0.92, metalness: 0.02 });
-      const ground = new THREE.Mesh(groundGeo, groundMat);
+      // Snowy ground
+      const ground = new THREE.Mesh(
+        new THREE.CircleGeometry(95, 48),
+        new THREE.MeshStandardMaterial({ color: 0xcbd5e1, roughness: 0.92, metalness: 0.02 })
+      );
       ground.rotation.x = -Math.PI / 2;
       ground.receiveShadow = true;
       scene.add(ground);
 
-      // Subtle grass/moss patches peeking through snow
+      // Grass/moss patches
       const patchMat = new THREE.MeshStandardMaterial({ color: 0x243b2c, roughness: 0.98 });
       for (let i = 0; i < 18; i++) {
         const p = new THREE.Mesh(new THREE.CircleGeometry(2.5 + Math.random() * 3.5, 10), patchMat);
@@ -571,23 +592,19 @@
         scene.add(p);
       }
 
-      // Curved gravel walking path running north-south through the clearing
+      // Curved gravel walking path
       const pathMat = new THREE.MeshStandardMaterial({ color: 0x64748b, roughness: 0.95 });
       for (let i = -18; i <= 18; i++) {
         const stone = new THREE.Mesh(new THREE.CylinderGeometry(2.1, 2.25, 0.04, 10), pathMat);
-        const curveX = Math.sin(i * 0.22) * 2.2;
-        stone.position.set(curveX, 0.01, i * 1.45);
+        stone.position.set(Math.sin(i * 0.22) * 2.2, 0.01, i * 1.45);
         stone.scale.set(1.2, 1, 0.85);
         stone.receiveShadow = true;
         scene.add(stone);
       }
 
-      // =========================================================================
-      // 6. CHRISTMAS PINE TREES, BUSHES, BENCHES, LAMPPOSTS & ANTWERP SKYLINE
-      // =========================================================================
+      // Pine trees with Christmas string lights
       const bulbColors = [0xff4444, 0xffd166, 0x22c55e, 0x60a5fa];
       const stringBulbMeshes = [];
-
       function createPineTree(x, z, scale) {
         const group = new THREE.Group();
         const trunk = new THREE.Mesh(
@@ -601,85 +618,48 @@
         const greenMat = new THREE.MeshStandardMaterial({ color: 0x164228, roughness: 0.9 });
         const snowCapMat = new THREE.MeshStandardMaterial({ color: 0xe2e8f0, roughness: 0.85 });
 
-        const tiers = [
+        [
           { y: 2.1, r: 1.8, h: 2.3 },
           { y: 3.4, r: 1.35, h: 2.0 },
           { y: 4.5, r: 0.9, h: 1.6 }
-        ];
-        tiers.forEach((t, idx) => {
+        ].forEach((t, idx) => {
           const cone = new THREE.Mesh(new THREE.ConeGeometry(t.r, t.h, 8), greenMat);
           cone.position.y = t.y;
           cone.castShadow = true;
           cone.receiveShadow = true;
           group.add(cone);
 
-          // Snow cap rim
           const cap = new THREE.Mesh(new THREE.ConeGeometry(t.r * 0.62, t.h * 0.42, 8), snowCapMat);
           cap.position.y = t.y + t.h * 0.31;
           group.add(cap);
 
-          // Warm Christmas string lights around lower two tiers
           if (idx < 2) {
             const count = idx === 0 ? 7 : 5;
             for (let b = 0; b < count; b++) {
               const ang = (b / count) * Math.PI * 2 + idx;
-              const bulbColor = bulbColors[(b + idx) % bulbColors.length];
               const bulb = new THREE.Mesh(
                 new THREE.SphereGeometry(0.08, 6, 6),
-                new THREE.MeshBasicMaterial({ color: bulbColor })
+                new THREE.MeshBasicMaterial({ color: bulbColors[(b + idx) % bulbColors.length] })
               );
-              bulb.position.set(
-                Math.cos(ang) * (t.r * 0.78),
-                t.y - t.h * 0.28,
-                Math.sin(ang) * (t.r * 0.78)
-              );
+              bulb.position.set(Math.cos(ang) * (t.r * 0.78), t.y - t.h * 0.28, Math.sin(ang) * (t.r * 0.78));
               group.add(bulb);
               stringBulbMeshes.push(bulb);
             }
           }
         });
-
         group.position.set(x, 0, z);
         group.scale.setScalar(scale);
         scene.add(group);
       }
 
-      // Place pine trees around the perimeter so the center clearing stays open
-      const treeCoords = [
+      [
         [-10, -14, 1.15], [9, -15, 1.25], [-16, -8, 1.3], [15, -7, 1.1],
         [-13, 3, 1.05], [14, 4, 1.2], [-11, 13, 1.15], [10, 14, 1.0],
         [-4, -22, 1.35], [5, -24, 1.2], [-21, -18, 1.4], [20, -19, 1.3],
         [-22, 12, 1.25], [22, 11, 1.35], [0, 22, 1.25], [-18, 22, 1.1], [19, 21, 1.2]
-      ];
-      treeCoords.forEach(([x, z, s]) => createPineTree(x, z, s));
+      ].forEach(([x, z, s]) => createPineTree(x, z, s));
 
-      // Park benches
-      function createBench(x, z, rotY) {
-        const g = new THREE.Group();
-        const wood = new THREE.MeshStandardMaterial({ color: 0x5c3d2e, roughness: 0.9 });
-        const iron = new THREE.MeshStandardMaterial({ color: 0x1e293b, roughness: 0.6, metalness: 0.5 });
-        const seat = new THREE.Mesh(new THREE.BoxGeometry(1.9, 0.09, 0.55), wood);
-        seat.position.y = 0.45;
-        seat.castShadow = true;
-        g.add(seat);
-        const back = new THREE.Mesh(new THREE.BoxGeometry(1.9, 0.42, 0.08), wood);
-        back.position.set(0, 0.78, -0.24);
-        back.rotation.x = -0.15;
-        g.add(back);
-        [-0.78, 0.78].forEach(lx => {
-          const leg = new THREE.Mesh(new THREE.BoxGeometry(0.1, 0.45, 0.5), iron);
-          leg.position.set(lx, 0.225, 0);
-          g.add(leg);
-        });
-        g.position.set(x, 0, z);
-        g.rotation.y = rotY;
-        scene.add(g);
-      }
-      createBench(-4.8, -5.2, Math.PI * 0.35);
-      createBench(5.1, -4.6, -Math.PI * 0.35);
-      createBench(-4.5, 6.5, Math.PI * 0.6);
-
-      // Vintage glowing lampposts
+      // Lampposts
       function createLampPost(x, z) {
         const g = new THREE.Group();
         const pole = new THREE.Mesh(
@@ -689,27 +669,18 @@
         pole.position.y = 1.9;
         pole.castShadow = true;
         g.add(pole);
-
-        const globe = new THREE.Mesh(
-          new THREE.SphereGeometry(0.24, 10, 10),
-          new THREE.MeshBasicMaterial({ color: 0xffe4a1 })
-        );
+        const globe = new THREE.Mesh(new THREE.SphereGeometry(0.24, 10, 10), new THREE.MeshBasicMaterial({ color: 0xffe4a1 }));
         globe.position.y = 3.95;
         g.add(globe);
-
         const pLight = new THREE.PointLight(0xffcf70, 1.3, 14, 2);
         pLight.position.y = 3.9;
         g.add(pLight);
-
         g.position.set(x, 0, z);
         scene.add(g);
       }
-      createLampPost(-4.2, -9.5);
-      createLampPost(4.2, -9.5);
-      createLampPost(-4.5, 8.5);
-      createLampPost(4.5, 8.5);
+      [[-4.2, -9.5], [4.2, -9.5], [-4.5, 8.5], [4.5, 8.5]].forEach(([x, z]) => createLampPost(x, z));
 
-      // Distant Antwerp-inspired skyline silhouettes
+      // Distant Antwerp skyline silhouettes
       const skylineMat = new THREE.MeshBasicMaterial({ color: 0x0f172a });
       for (let i = 0; i < 36; i++) {
         const ang = (i / 36) * Math.PI * 2;
@@ -732,18 +703,15 @@
         snowPositions[i * 3 + 2] = (Math.random() - 0.5) * 44;
       }
       snowGeo.setAttribute('position', new THREE.BufferAttribute(snowPositions, 3));
-      const snowMat = new THREE.PointsMaterial({ color: 0xf8fafc, size: 0.14, transparent: true, opacity: 0.85 });
-      const snowSystem = new THREE.Points(snowGeo, snowMat);
-      scene.add(snowSystem);
+      scene.add(new THREE.Points(snowGeo, new THREE.PointsMaterial({ color: 0xf8fafc, size: 0.14, transparent: true, opacity: 0.85 })));
 
       // =========================================================================
-      // 7. SCENE 2 MILITARY PROPS & POP-UP SHOOTING TARGETS
+      // 6. SCENE 2 MILITARY TRAINING ZONE & 5 POP-UP TARGETS
       // =========================================================================
       const militaryGroup = new THREE.Group();
-      militaryGroup.position.y = -4.5; // Starts hidden underground, rises smoothly in Scene 2
+      militaryGroup.position.y = -4.5;
       scene.add(militaryGroup);
 
-      // Sandbag barricades
       const sandbagMat = new THREE.MeshStandardMaterial({ color: 0x9c8b68, roughness: 0.96 });
       function addSandbagWall(x, z, rotY) {
         const wall = new THREE.Group();
@@ -764,7 +732,7 @@
       addSandbagWall(3.8, -6.2, -0.28);
       addSandbagWall(0, 7.2, Math.PI);
 
-      // Military shipping crates
+      // Military crates
       const crateMat = new THREE.MeshStandardMaterial({ color: 0x3b4d36, roughness: 0.82, metalness: 0.12 });
       [[-6.8, -9.2, 1.3], [6.6, -8.8, 1.1], [-7.2, 4.5, 1.0]].forEach(([x, z, s]) => {
         const crate = new THREE.Mesh(new THREE.BoxGeometry(1.4 * s, 1.1 * s, 1.1 * s), crateMat);
@@ -775,36 +743,29 @@
         militaryGroup.add(crate);
       });
 
-      // Striped warning beacons
+      // Warning beacons
       const beaconMat = new THREE.MeshBasicMaterial({ color: 0xef4444 });
-      const beaconMeshes = [];
       [[-4.2, -10.5], [4.2, -10.5]].forEach(([x, z]) => {
-        const post = new THREE.Mesh(
-          new THREE.CylinderGeometry(0.08, 0.12, 1.4, 8),
-          new THREE.MeshStandardMaterial({ color: 0x334155 })
-        );
+        const post = new THREE.Mesh(new THREE.CylinderGeometry(0.08, 0.12, 1.4, 8), new THREE.MeshStandardMaterial({ color: 0x334155 }));
         post.position.set(x, 0.7, z);
         militaryGroup.add(post);
         const bulb = new THREE.Mesh(new THREE.SphereGeometry(0.16, 8, 8), beaconMat);
         bulb.position.set(x, 1.5, z);
         militaryGroup.add(bulb);
-        beaconMeshes.push(bulb);
       });
 
-      // Create procedural bullseye texture for shooting targets
       function makeBullseyeTexture() {
         const c = document.createElement('canvas');
         c.width = 256; c.height = 256;
         const ctx = c.getContext('2d');
         ctx.fillStyle = '#1e293b'; ctx.fillRect(0, 0, 256, 256);
-        const rings = [
+        [
           { r: 112, col: '#f8fafc' },
           { r: 88, col: '#ef4444' },
           { r: 64, col: '#f8fafc' },
           { r: 40, col: '#ef4444' },
           { r: 18, col: '#facc15' }
-        ];
-        rings.forEach(ring => {
+        ].forEach(ring => {
           ctx.beginPath();
           ctx.arc(128, 128, ring.r, 0, Math.PI * 2);
           ctx.fillStyle = ring.col;
@@ -814,23 +775,17 @@
       }
       const bullseyeTex = makeBullseyeTexture();
 
-      // 5 Interactive pop-up targets arranged around the user in 360°
       const targets = [];
       const targetHitMeshes = [];
-      const targetPlacements = [
+      [
         { x: 0, z: -10.5, y: 1.85 },
         { x: -6.2, z: -9.5, y: 1.75 },
         { x: 6.4, z: -9.0, y: 1.95 },
         { x: -8.5, z: -2.0, y: 1.8 },
         { x: 8.5, z: -1.5, y: 1.8 }
-      ];
-
-      targetPlacements.forEach((pos, idx) => {
+      ].forEach((pos, idx) => {
         const group = new THREE.Group();
-        const stand = new THREE.Mesh(
-          new THREE.BoxGeometry(0.14, pos.y, 0.14),
-          new THREE.MeshStandardMaterial({ color: 0x334155, metalness: 0.4 })
-        );
+        const stand = new THREE.Mesh(new THREE.BoxGeometry(0.14, pos.y, 0.14), new THREE.MeshStandardMaterial({ color: 0x334155, metalness: 0.4 }));
         stand.position.y = pos.y / 2;
         group.add(stand);
 
@@ -851,11 +806,10 @@
         group.position.set(pos.x, 0, pos.z);
         group.lookAt(0, pos.y, 0);
         militaryGroup.add(group);
-
-        targets.push({ group, disc, hit: false, hitAnim: 0, basePos: pos });
+        targets.push({ group, disc, hit: false, hitAnim: 0 });
       });
 
-      // Hit / celebration particle bursts
+      // Particle bursts
       const activeBursts = [];
       function spawnBurst(origin, count, colors) {
         const geo = new THREE.BufferGeometry();
@@ -866,28 +820,23 @@
           pos[i * 3] = origin.x; pos[i * 3 + 1] = origin.y; pos[i * 3 + 2] = origin.z;
           const c = new THREE.Color(colors[i % colors.length]);
           col[i * 3] = c.r; col[i * 3 + 1] = c.g; col[i * 3 + 2] = c.b;
-          vels.push(new THREE.Vector3(
-            (Math.random() - 0.5) * 8,
-            Math.random() * 6 + 1.5,
-            (Math.random() - 0.5) * 8
-          ));
+          vels.push(new THREE.Vector3((Math.random() - 0.5) * 8, Math.random() * 6 + 1.5, (Math.random() - 0.5) * 8));
         }
         geo.setAttribute('position', new THREE.BufferAttribute(pos, 3));
         geo.setAttribute('color', new THREE.BufferAttribute(col, 3));
-        const mat = new THREE.PointsMaterial({ size: 0.22, vertexColors: true, transparent: true, opacity: 1 });
-        const pts = new THREE.Points(geo, mat);
+        const pts = new THREE.Points(geo, new THREE.PointsMaterial({ size: 0.22, vertexColors: true, transparent: true, opacity: 1 }));
         scene.add(pts);
         activeBursts.push({ pts, vels, life: 1.0 });
       }
 
       // =========================================================================
-      // 8. HEAD TRACKING (DeviceOrientation API + Mouse/Touch Fallback)
+      // 7. HEAD TRACKING (PERMANENT LISTENERS + iOS ORIENTATION + MOTION FALLBACK)
       // =========================================================================
       const deviceQuat = new THREE.Quaternion();
       const zee = new THREE.Vector3(0, 0, 1);
       const euler = new THREE.Euler();
       const q0 = new THREE.Quaternion();
-      const q1 = new THREE.Quaternion(-Math.sqrt(0.5), 0, 0, Math.sqrt(0.5)); // -PI/2 around X
+      const q1 = new THREE.Quaternion(-Math.sqrt(0.5), 0, 0, Math.sqrt(0.5));
       const orientQuat = new THREE.Quaternion();
       let screenOrient = 0;
 
@@ -901,10 +850,10 @@
 
       function handleDeviceOrientation(e) {
         if (e.alpha === null || e.beta === null || e.gamma === null) return;
-        if (!state.gyroAvailable) {
-          state.gyroAvailable = true;
-          state.gyroActive = true;
-          gyroStatusEl.textContent = 'Controls: Gyroscope ACTIVE';
+        state.lastOrientationTs = performance.now();
+        if (state.gyroMode !== 'orientation') {
+          state.gyroMode = 'orientation';
+          gyroStatusEl.textContent = 'Sensor: Gyroscope ACTIVE';
         }
         const alpha = THREE.MathUtils.degToRad(e.alpha);
         const beta = THREE.MathUtils.degToRad(e.beta);
@@ -917,27 +866,59 @@
         deviceQuat.multiply(q0.setFromAxisAngle(zee, -orient));
         orientQuat.setFromAxisAngle(new THREE.Vector3(0, 1, 0), state.yawOffset);
         deviceQuat.premultiply(orientQuat);
+
+        gyroReadoutEl.textContent = `α:${Math.round(e.alpha)}° β:${Math.round(e.beta)}° γ:${Math.round(e.gamma)}°`;
+      }
+
+      // Fallback using devicemotion rotationRate if deviceorientation never fires
+      let lastMotionTs = 0;
+      function handleDeviceMotion(e) {
+        if (!e.rotationRate) return;
+        // Only use fallback if orientation hasn't fired recently
+        if (performance.now() - state.lastOrientationTs < 1200) return;
+        const now = performance.now();
+        const dt = lastMotionTs ? Math.min((now - lastMotionTs) / 1000, 0.05) : 0.016;
+        lastMotionTs = now;
+        const rAlpha = THREE.MathUtils.degToRad(e.rotationRate.alpha || 0);
+        const rBeta = THREE.MathUtils.degToRad(e.rotationRate.beta || 0);
+        if (Math.abs(rAlpha) < 0.002 && Math.abs(rBeta) < 0.002) return;
+        if (state.gyroMode === 'none') {
+          state.gyroMode = 'motion';
+          gyroStatusEl.textContent = 'Sensor: Motion Fallback ACTIVE';
+        }
+        state.lon += rBeta * dt;
+        state.lat = THREE.MathUtils.clamp(state.lat + rAlpha * dt, -Math.PI / 2.2, Math.PI / 2.2);
+      }
+
+      function attachSensorListenersOnce() {
+        if (state.listenersAttached) return;
+        state.listenersAttached = true;
+        window.addEventListener('deviceorientation', handleDeviceOrientation, true);
+        window.addEventListener('devicemotion', handleDeviceMotion, true);
       }
 
       async function requestGyroPermission() {
-        if (typeof DeviceOrientationEvent !== 'undefined' && typeof DeviceOrientationEvent.requestPermission === 'function') {
-          try {
+        try {
+          if (typeof DeviceOrientationEvent !== 'undefined' && typeof DeviceOrientationEvent.requestPermission === 'function') {
             const res = await DeviceOrientationEvent.requestPermission();
             if (res === 'granted') {
-              window.addEventListener('deviceorientation', handleDeviceOrientation, true);
+              attachSensorListenersOnce();
+              gyroStatusEl.textContent = 'Sensor: Permission granted, reading…';
               showToast('Gyroscope enabled!');
             } else {
-              gyroStatusEl.textContent = 'Controls: Touch/Mouse (Gyro denied)';
+              gyroStatusEl.textContent = 'Sensor: Denied (use Touch/Mouse)';
+              showToast('Gyro denied – using touch fallback');
             }
-          } catch (err) {
-            gyroStatusEl.textContent = 'Controls: Touch/Mouse fallback';
+          } else {
+            attachSensorListenersOnce();
+            gyroStatusEl.textContent = 'Sensor: Listening…';
           }
-        } else if ('DeviceOrientationEvent' in window) {
-          window.addEventListener('deviceorientation', handleDeviceOrientation, true);
+        } catch (err) {
+          gyroStatusEl.textContent = 'Sensor: Touch/Mouse fallback';
         }
       }
 
-      // Desktop mouse drag + mobile touch drag fallback
+      // Mouse & Touch drag fallback
       let isDragging = false, lastX = 0, lastY = 0, movedDist = 0;
       function onPointerDown(e) {
         if (e.target.closest('button, input, #settings-drawer, #start-screen, .holo-card')) return;
@@ -953,17 +934,13 @@
         const dy = p.clientY - lastY;
         movedDist += Math.hypot(dx, dy);
         lastX = p.clientX; lastY = p.clientY;
-        const sens = 0.0042;
-        state.lon -= dx * sens;
-        state.lat = THREE.MathUtils.clamp(state.lat - dy * sens, -Math.PI / 2.2, Math.PI / 2.2);
+        state.lon -= dx * 0.0042;
+        state.lat = THREE.MathUtils.clamp(state.lat - dy * 0.0042, -Math.PI / 2.2, Math.PI / 2.2);
       }
-      function onPointerUp(e) {
+      function onPointerUp() {
         if (!isDragging) return;
         isDragging = false;
-        // Short tap = shoot during Mission phase
-        if (movedDist < 12 && state.scenePhase === 'MISSION') {
-          fireWeapon();
-        }
+        if (movedDist < 12 && state.scenePhase === 'MISSION') fireWeapon();
       }
       window.addEventListener('mousedown', onPointerDown);
       window.addEventListener('mousemove', onPointerMove);
@@ -972,14 +949,12 @@
       window.addEventListener('touchmove', onPointerMove, { passive: true });
       window.addEventListener('touchend', onPointerUp, { passive: true });
 
-      // Keyboard arrow keys & Spacebar to shoot
       window.addEventListener('keydown', (e) => {
         if (e.target.tagName === 'INPUT') return;
-        const step = 0.07;
-        if (e.key === 'ArrowLeft') state.lon += step;
-        if (e.key === 'ArrowRight') state.lon -= step;
-        if (e.key === 'ArrowUp') state.lat = Math.min(state.lat + step, Math.PI / 2.2);
-        if (e.key === 'ArrowDown') state.lat = Math.max(state.lat - step, -Math.PI / 2.2);
+        if (e.key === 'ArrowLeft') state.lon += 0.07;
+        if (e.key === 'ArrowRight') state.lon -= 0.07;
+        if (e.key === 'ArrowUp') state.lat = Math.min(state.lat + 0.07, Math.PI / 2.2);
+        if (e.key === 'ArrowDown') state.lat = Math.max(state.lat - 0.07, -Math.PI / 2.2);
         if (e.code === 'Space' && state.scenePhase === 'MISSION') {
           e.preventDefault();
           fireWeapon();
@@ -987,7 +962,7 @@
       });
 
       // =========================================================================
-      // 9. STORYLINE PHASES, BRIEFING & INVITATION HUD
+      // 8. STORYLINE PHASES, BRIEFING & INVITATION HUD
       // =========================================================================
       function setBriefingVisible(visible) {
         const html = `
@@ -1070,6 +1045,16 @@
       function startMission() {
         ensureAudio();
         requestGyroPermission();
+        // Default straight into Double-Screen SBS VR Mode on start
+        state.vrMode = true;
+        applyVrModeUI();
+        // Request fullscreen safely (non-blocking)
+        try {
+          if (!document.fullscreenElement && document.documentElement.requestFullscreen) {
+            document.documentElement.requestFullscreen().catch(() => {});
+          }
+        } catch (e) { /* Ignore fullscreen errors on iOS */ }
+
         startScreen.classList.add('hidden');
         invitationSlots.forEach(s => { s.classList.add('hidden'); s.innerHTML = ''; });
         hudStatus.classList.add('hidden');
@@ -1079,12 +1064,10 @@
         state.missionTransition = 0;
         militaryGroup.position.y = -4.5;
         state.scenePhase = 'RECRUITMENT';
-        state.startedAt = performance.now();
         setBriefingVisible(true);
         speak('Attention, recruit. We have a special assignment for you this Christmas.');
-        showToast('SCENE 1: Look around in 360°');
+        showToast('SBS VR Mode ACTIVE • Look around in 360°');
 
-        // Smoothly transition into Scene 2 after 5.5 seconds
         clearTimeout(window.__missionTimer);
         window.__missionTimer = setTimeout(() => {
           if (state.scenePhase === 'RECRUITMENT') enterScene2Mission();
@@ -1099,9 +1082,7 @@
         raycaster.setFromCamera(centerNDC, camera);
         const hits = raycaster.intersectObjects(targetHitMeshes, false);
         if (hits.length > 0) {
-          const hitMesh = hits[0].object;
-          const idx = hitMesh.userData.targetIndex;
-          const t = targets[idx];
+          const t = targets[hits[0].object.userData.targetIndex];
           if (t && !t.hit) {
             t.hit = true;
             state.targetsHit++;
@@ -1117,10 +1098,11 @@
       }
 
       // =========================================================================
-      // 10. UI BUTTONS & RESIZE HANDLER
+      // 9. UI CONTROLS
       // =========================================================================
       btnStart.addEventListener('click', startMission);
       btnSkip.addEventListener('click', enterScene3Invitation);
+      btnEnableGyro.addEventListener('click', requestGyroPermission);
       btnReplaySmall.addEventListener('click', () => {
         settingsDrawer.classList.add('hidden');
         startMission();
@@ -1128,11 +1110,8 @@
 
       btnVrToggle.addEventListener('click', () => {
         state.vrMode = !state.vrMode;
-        document.body.classList.toggle('vr-active', state.vrMode);
-        btnVrToggle.textContent = state.vrMode ? 'EXIT VR' : 'VR MODE (SBS)';
-        btnVrToggle.classList.toggle('bg-red-700/90', state.vrMode);
-        btnVrToggle.classList.toggle('bg-emerald-700/85', !state.vrMode);
-        showToast(state.vrMode ? 'Stereoscopic SBS VR Mode ON' : 'Standard 360° Mode');
+        applyVrModeUI();
+        showToast(state.vrMode ? 'Double-Screen SBS VR Mode' : 'Single-Screen 360° View');
       });
 
       btnFullscreen.addEventListener('click', () => {
@@ -1154,7 +1133,6 @@
 
       ipdSlider.addEventListener('input', () => {
         state.ipd = parseFloat(ipdSlider.value);
-        stereoCamera.eyeSep = state.ipd;
         ipdVal.textContent = state.ipd.toFixed(3) + ' m';
       });
 
@@ -1165,21 +1143,20 @@
         showToast('View recentered');
       });
 
-      function onResize() {
-        const w = window.innerWidth;
-        const h = window.innerHeight;
-        renderer.setSize(w, h);
-        camera.aspect = w / h;
-        camera.updateProjectionMatrix();
-      }
-      window.addEventListener('resize', onResize);
+      window.addEventListener('resize', () => {
+        renderer.setSize(window.innerWidth, window.innerHeight);
+      });
+
+      // Initialize UI state to SBS VR default
+      applyVrModeUI();
 
       // =========================================================================
-      // 11. MAIN ANIMATION LOOP (Mono & True SBS Stereoscopic Rendering)
+      // 10. MAIN RENDER LOOP (SINGLE CAMERA SOURCE OF TRUTH)
       // =========================================================================
       let lastTime = performance.now();
       const targetQuat = new THREE.Quaternion();
       const lookEuler = new THREE.Euler(0, 0, 0, 'YXZ');
+      const rightVec = new THREE.Vector3();
 
       function animate(now) {
         requestAnimationFrame(animate);
@@ -1187,8 +1164,8 @@
         lastTime = now;
         const tSec = now * 0.001;
 
-        // Update camera orientation
-        if (state.gyroActive && !isDragging) {
+        // 1. Update main camera orientation from gyro OR mouse/touch drag
+        if (state.gyroMode === 'orientation' && !isDragging) {
           camera.quaternion.slerp(deviceQuat, 0.35);
         } else {
           lookEuler.set(state.lat, state.lon, 0, 'YXZ');
@@ -1196,31 +1173,25 @@
           camera.quaternion.slerp(targetQuat, 0.25);
         }
 
-        // Smooth transition from peaceful park to military range
+        // 2. Smoothly transition from peaceful park to military training zone
         const goalTrans = (state.scenePhase === 'MISSION' || state.scenePhase === 'INVITATION') ? 1 : 0;
         state.missionTransition += (goalTrans - state.missionTransition) * Math.min(dt * 2.2, 1);
         militaryGroup.position.y = THREE.MathUtils.lerp(-4.5, 0, state.missionTransition);
 
-        // Tactical spotlights sweep when Scene 2+ active
-        spotLights.forEach((s, i) => {
+        spotLights.forEach(s => {
           s.light.intensity = state.missionTransition * 2.4;
           s.target.position.x = Math.sin(tSec * 0.75 + s.phase) * 9;
           s.target.position.z = -9 + Math.cos(tSec * 0.55 + s.phase) * 4;
         });
 
-        // Blink warning beacons
         const pulse = (Math.sin(tSec * 5) + 1) * 0.5;
         beaconMat.color.setRGB(0.6 + pulse * 0.4, 0.08, 0.08);
 
-        // Twinkle Christmas lights softly
         stringBulbMeshes.forEach((b, i) => {
-          if (i % 5 === 0) {
-            const s = 0.85 + Math.sin(tSec * 2.5 + i) * 0.25;
-            b.scale.setScalar(s);
-          }
+          if (i % 5 === 0) b.scale.setScalar(0.85 + Math.sin(tSec * 2.5 + i) * 0.25);
         });
 
-        // Animate falling snow
+        // Snow animation
         const sp = snowGeo.attributes.position.array;
         for (let i = 0; i < snowCount; i++) {
           sp[i * 3 + 1] -= dt * (1.2 + (i % 3) * 0.3);
@@ -1229,7 +1200,7 @@
         }
         snowGeo.attributes.position.needsUpdate = true;
 
-        // Animate hit targets folding down
+        // Target fold-down animation
         targets.forEach(t => {
           if (t.hit && t.hitAnim < 1) {
             t.hitAnim = Math.min(t.hitAnim + dt * 4, 1);
@@ -1237,7 +1208,7 @@
           }
         });
 
-        // Update particle bursts
+        // Particle bursts
         for (let i = activeBursts.length - 1; i >= 0; i--) {
           const b = activeBursts[i];
           b.life -= dt * 1.4;
@@ -1259,7 +1230,7 @@
           b.pts.material.opacity = b.life;
         }
 
-        // Gaze-lock aiming (hands-free shooting for Cardboard VR)
+        // Gaze-lock aiming
         if (state.scenePhase === 'MISSION') {
           raycaster.setFromCamera(centerNDC, camera);
           const hits = raycaster.intersectObjects(targetHitMeshes, false);
@@ -1279,9 +1250,7 @@
             const offset = 150.8 * (1 - progress);
             reticles.forEach(r => r.classList.add('locked'));
             gazeCircles.forEach(c => { c.style.strokeDashoffset = String(offset); });
-            if (progress >= 1) {
-              fireWeapon();
-            }
+            if (progress >= 1) fireWeapon();
           } else {
             state.gazeTarget = null;
             state.gazeTime = 0;
@@ -1290,50 +1259,44 @@
           }
         }
 
-        // Render: Mono or Genuine Side-by-Side Stereoscopic VR
+        // 3. Render: Single Camera Source of Truth -> Double (SBS) or Single View
         const w = window.innerWidth;
         const h = window.innerHeight;
         if (state.vrMode) {
-          // 1. Force world matrix update on the main camera AFTER gyro/touch/mouse quaternion update
-          camera.aspect = (w * 0.5) / h;
+          const halfW = Math.floor(w / 2);
+          camera.aspect = halfW / h;
           camera.updateProjectionMatrix();
           camera.updateMatrixWorld(true);
 
-          // 2. Sync StereoCamera & explicitly apply live camera position/quaternion + IPD offset
-          // (avoids Three.js StereoCamera caching/stale matrixWorld issues in SBS mode)
-          stereoCamera.aspect = 0.5;
-          stereoCamera.eyeSep = state.ipd;
-          stereoCamera.update(camera);
-
           const eyeOffset = state.ipd * 0.5;
-          const rightVec = new THREE.Vector3(1, 0, 0).applyQuaternion(camera.quaternion);
+          rightVec.set(1, 0, 0).applyQuaternion(camera.quaternion);
 
-          stereoCamera.cameraL.projectionMatrix.copy(camera.projectionMatrix);
-          stereoCamera.cameraL.quaternion.copy(camera.quaternion);
-          stereoCamera.cameraL.position.copy(camera.position).addScaledVector(rightVec, -eyeOffset);
-          stereoCamera.cameraL.updateMatrixWorld(true);
+          // Left Eye Camera
+          leftCamera.projectionMatrix.copy(camera.projectionMatrix);
+          leftCamera.quaternion.copy(camera.quaternion);
+          leftCamera.position.copy(camera.position).addScaledVector(rightVec, -eyeOffset);
+          leftCamera.updateMatrixWorld(true);
 
-          stereoCamera.cameraR.projectionMatrix.copy(camera.projectionMatrix);
-          stereoCamera.cameraR.quaternion.copy(camera.quaternion);
-          stereoCamera.cameraR.position.copy(camera.position).addScaledVector(rightVec, eyeOffset);
-          stereoCamera.cameraR.updateMatrixWorld(true);
+          // Right Eye Camera
+          rightCamera.projectionMatrix.copy(camera.projectionMatrix);
+          rightCamera.quaternion.copy(camera.quaternion);
+          rightCamera.position.copy(camera.position).addScaledVector(rightVec, eyeOffset);
+          rightCamera.updateMatrixWorld(true);
 
-          // 3. Clear full buffer once, then render left and right eye viewports
+          // Clear buffer once, then render left and right halves cleanly
           renderer.autoClear = false;
           renderer.setScissorTest(false);
           renderer.setViewport(0, 0, w, h);
           renderer.clear();
 
           renderer.setScissorTest(true);
-          const halfW = Math.floor(w / 2);
-          // Left eye
           renderer.setScissor(0, 0, halfW, h);
           renderer.setViewport(0, 0, halfW, h);
-          renderer.render(scene, stereoCamera.cameraL);
-          // Right eye
+          renderer.render(scene, leftCamera);
+
           renderer.setScissor(halfW, 0, w - halfW, h);
           renderer.setViewport(halfW, 0, w - halfW, h);
-          renderer.render(scene, stereoCamera.cameraR);
+          renderer.render(scene, rightCamera);
           renderer.setScissorTest(false);
         } else {
           renderer.autoClear = true;
