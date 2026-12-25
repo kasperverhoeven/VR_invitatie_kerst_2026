@@ -29,7 +29,7 @@
     /* Stereoscopic SBS center divider */
     #vr-divider {
       position: fixed; top: 0; bottom: 0; left: 50%;
-      width: 2px; background: rgba(255, 255, 255, 0.28);
+      width: 2px; background: rgba(255, 255, 255, 0.3);
       transform: translateX(-50%); z-index: 15;
       pointer-events: none; display: none;
       box-shadow: 0 0 8px rgba(0, 0, 0, 0.9);
@@ -54,6 +54,7 @@
       position: relative; width: 60px; height: 60px;
       display: flex; align-items: center; justify-content: center;
       transition: opacity 0.25s ease;
+      z-index: 20;
     }
     .reticle-dot {
       width: 7px; height: 7px; border-radius: 9999px;
@@ -79,12 +80,12 @@
       background: radial-gradient(circle at center, transparent 58%, rgba(0, 0, 0, 0.55) 100%);
     }
 
-    /* Holographic Briefing / Invitation Card (mirrored in both eyes in VR mode) */
+    /* Holographic Briefing / Countdown / Invitation Card */
     .holo-card {
       pointer-events: auto;
-      background: linear-gradient(155deg, rgba(6, 20, 16, 0.93), rgba(10, 18, 28, 0.95));
-      border: 1px solid rgba(234, 179, 8, 0.58);
-      box-shadow: 0 0 32px rgba(16, 185, 129, 0.2), inset 0 0 24px rgba(234, 179, 8, 0.08);
+      background: linear-gradient(155deg, rgba(6, 20, 16, 0.94), rgba(10, 18, 28, 0.96));
+      border: 1px solid rgba(234, 179, 8, 0.62);
+      box-shadow: 0 0 36px rgba(16, 185, 129, 0.22), inset 0 0 24px rgba(234, 179, 8, 0.08);
       backdrop-filter: blur(8px);
       border-radius: 14px;
       max-width: 92%;
@@ -100,6 +101,11 @@
       width: 93%; max-width: 315px;
       padding: 10px 12px; font-size: 10.5px; line-height: 1.28;
       max-height: 84vh;
+    }
+
+    /* Glowing Countdown Number */
+    .countdown-num {
+      text-shadow: 0 0 24px rgba(250, 204, 21, 0.65), 0 0 48px rgba(239, 68, 68, 0.35);
     }
 
     /* Gaze-activatable button highlight */
@@ -147,7 +153,7 @@
   <!-- Stereoscopic Center Divider -->
   <div id="vr-divider"></div>
 
-  <!-- Dual-Eye HUD Layer (Mirrors reticle & invitation in both eyes in SBS VR mode) -->
+  <!-- Dual-Eye HUD Layer (Mirrors reticle, countdown, briefing & invitation in both eyes in SBS VR mode) -->
   <div id="eye-hud-layer">
     <!-- Left Eye Pane (also main pane in Single mode) -->
     <div class="eye-pane left-eye">
@@ -159,9 +165,9 @@
         </svg>
         <div class="reticle-dot"></div>
       </div>
-      <div class="countdown-slot hidden absolute inset-0 flex items-center justify-center p-2"></div>
-      <div class="briefing-slot hidden absolute inset-0 flex items-center justify-center p-2"></div>
-      <div class="invitation-slot hidden absolute inset-0 flex items-center justify-center p-2"></div>
+      <div class="countdown-slot hidden absolute inset-0 flex items-center justify-center p-2 z-10"></div>
+      <div class="briefing-slot hidden absolute inset-0 flex items-center justify-center p-2 z-10"></div>
+      <div class="invitation-slot hidden absolute inset-0 flex items-center justify-center p-2 z-10"></div>
     </div>
 
     <!-- Right Eye Pane (visible only in SBS VR Mode) -->
@@ -174,9 +180,9 @@
         </svg>
         <div class="reticle-dot"></div>
       </div>
-      <div class="countdown-slot hidden absolute inset-0 flex items-center justify-center p-2"></div>
-      <div class="briefing-slot hidden absolute inset-0 flex items-center justify-center p-2"></div>
-      <div class="invitation-slot hidden absolute inset-0 flex items-center justify-center p-2"></div>
+      <div class="countdown-slot hidden absolute inset-0 flex items-center justify-center p-2 z-10"></div>
+      <div class="briefing-slot hidden absolute inset-0 flex items-center justify-center p-2 z-10"></div>
+      <div class="invitation-slot hidden absolute inset-0 flex items-center justify-center p-2 z-10"></div>
     </div>
   </div>
 
@@ -237,7 +243,7 @@
 
       <div>
         <label class="flex items-center justify-between text-slate-300 mb-1">
-          <span>Radio / Megaphone Filter</span>
+          <span>Radio / Megaphone Beep</span>
           <button id="btn-radio-toggle" data-gaze-action="radio-toggle" class="gaze-btn px-2.5 py-1 rounded bg-emerald-800/80 text-emerald-200 font-mono-tech text-[11px] cursor-pointer">
             <span class="gaze-fill"></span><span class="relative z-10" id="radio-label">ON</span>
           </button>
@@ -245,7 +251,7 @@
       </div>
 
       <div>
-        <label class="block text-slate-300 mb-1">Family Photo Targets (5-Member Squad)</label>
+        <label class="block text-slate-300 mb-1">Upload Family Photo (auto-crops 5 targets)</label>
         <input type="file" accept="image/*" id="familyPhotoInput" class="w-full text-[11px] text-slate-300 file:mr-2 file:py-1.5 file:px-2.5 file:rounded-lg file:border-0 file:bg-yellow-500/90 file:text-slate-950 file:font-bold hover:file:bg-yellow-400 cursor-pointer" />
       </div>
 
@@ -287,7 +293,7 @@
   <div id="start-screen" class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-gradient-to-b from-slate-950/75 via-emerald-950/70 to-slate-950/85 backdrop-blur-sm">
     <div class="w-full max-w-md rounded-2xl bg-slate-950/92 border border-yellow-500/50 p-6 shadow-2xl pulse-tactical text-center">
       <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-red-900/60 border border-red-500/50 text-red-200 text-[11px] font-mono-tech tracking-widest mb-3">
-        <span>★</span> TOP SECRET – CHRISTMAS OPERATION <span class="text-yellow-300">v4.2</span> <span>★</span>
+        <span>★</span> TOP SECRET – CHRISTMAS OPERATION <span class="text-yellow-300">v5.0</span> <span>★</span>
       </div>
       <h1 class="text-2xl sm:text-3xl font-extrabold text-transparent bg-clip-text bg-gradient-to-r from-yellow-300 via-amber-200 to-emerald-300 tracking-tight mb-1">
         THE PARK VR ANTWERP
@@ -296,7 +302,7 @@
         ZUIDKAAI, ANTWERP • 360° STEREOSCOPIC VR
       </p>
       <p class="text-sm text-slate-300 mb-4 leading-relaxed">
-        Starts directly in <span class="text-yellow-300 font-semibold">Double-Screen (SBS) VR Mode</span>. All buttons work with <span class="text-emerald-300 font-semibold">1.5s gaze-dwell</span> just like shooting—plus tap/click or Spacebar.
+        Starts with a <span class="text-yellow-300 font-semibold">20s Preparation Countdown</span> in <span class="text-yellow-300 font-semibold">Double-Screen (SBS) VR Mode</span>. All buttons and 5 family-member targets work with <span class="text-emerald-300 font-semibold">1.5s gaze-dwell</span>, tap/click, or Spacebar.
       </p>
 
       <div id="env-warning" class="hidden mb-4 p-2.5 rounded-lg bg-amber-950/80 border border-amber-500/50 text-amber-200 text-[11px] text-left leading-snug"></div>
@@ -317,11 +323,11 @@
       </button>
 
       <div class="flex gap-2 justify-center text-[11px] text-slate-400 font-mono-tech">
+        <span>⏱ 20s Countdown</span>
+        <span>•</span>
         <span>🎙 Military Voice</span>
         <span>•</span>
-        <span>👁 Gaze Buttons</span>
-        <span>•</span>
-        <span>👨‍👩‍👦‍👦 Squad Targets</span>
+        <span>🎯 5 Portraits</span>
       </div>
     </div>
   </div>
@@ -355,7 +361,7 @@
         lon: 0,
         lat: 0,
         yawOffset: 0,
-        // Gaze dwell state (shared by 3D targets AND all DOM buttons)
+        // Unified gaze dwell state (shared by 3D targets AND all DOM buttons)
         gazeKey: null,
         gazeTime: 0,
         gazeDuration: 1.5,
@@ -367,21 +373,11 @@
       const canvas = document.getElementById('vr-canvas');
       const startScreen = document.getElementById('start-screen');
       const envWarning = document.getElementById('env-warning');
-      const btnStart = document.getElementById('btn-start');
       const btnVrToggle = document.getElementById('btn-vr-toggle');
-      const btnFullscreen = document.getElementById('btn-fullscreen');
       const btnMute = document.getElementById('btn-mute');
-      const btnSettings = document.getElementById('btn-settings');
-      const btnCloseSettings = document.getElementById('btn-close-settings');
       const settingsDrawer = document.getElementById('settings-drawer');
-      const btnEnableGyro = document.getElementById('btn-enable-gyro');
-      const btnRecenter = document.getElementById('btn-recenter');
-      const btnReplaySmall = document.getElementById('btn-replay-small');
       const btnSkip = document.getElementById('btn-skip');
       const btnReadAloud = document.getElementById('btn-read-aloud');
-      const btnIpdMinus = document.getElementById('btn-ipd-minus');
-      const btnIpdPlus = document.getElementById('btn-ipd-plus');
-      const btnRadioToggle = document.getElementById('btn-radio-toggle');
       const radioLabel = document.getElementById('radio-label');
       const familyPhotoInput = document.getElementById('familyPhotoInput');
       const hudStatus = document.getElementById('hud-status');
@@ -459,7 +455,7 @@
       }
 
       // =========================================================================
-      // 2. WEB AUDIO SYNTH, RADIO FILTER & MILITARY VOICE-OVER (TTS)
+      // 2. WEB AUDIO SYNTH, RADIO BEEP & MILITARY VOICE-OVER (WEB SPEECH API)
       // =========================================================================
       let audioCtx = null;
       function ensureAudio() {
@@ -486,6 +482,52 @@
         gain.connect(audioCtx.destination);
         osc.start(now);
         osc.stop(now + 0.13);
+      }
+
+      function speakMilitary(text) {
+        if (state.muted || !('speechSynthesis' in window)) return;
+        try {
+          playRadioBeep();
+          window.speechSynthesis.cancel();
+          const utter = new SpeechSynthesisUtterance(text);
+          utter.lang = 'en-US';
+          utter.rate = 0.94;
+          utter.pitch = 0.78;
+          utter.volume = 1.0;
+          const voices = window.speechSynthesis.getVoices();
+          const preferred = voices.find(v => /en/i.test(v.lang) && /male|david|daniel|alex|google us english|aaron/i.test(v.name))
+            || voices.find(v => /en-US|en-GB/i.test(v.lang))
+            || voices[0];
+          if (preferred) utter.voice = preferred;
+          window.speechSynthesis.speak(utter);
+        } catch (e) { /* Ignore TTS errors on restricted browsers */ }
+      }
+
+      function getFullInvitationSpeech() {
+        return `Top Secret. Military Operation. Mission: The Park VR Antwerp. ` +
+          `Dear Recruit, this Christmas, you have been selected for a very special mission. ` +
+          `Your assignment: enter the virtual battlefield, grab your equipment and prove your shooting skills. ` +
+          `Location: The Park VR Antwerp, Zuidkaai, Antwerp. ` +
+          `Date: ${state.date}. ` +
+          `Time: ${state.time}. ` +
+          `Objective: Survive, shoot and have fun! ` +
+          `Mission status: Accepted. ` +
+          `Merry Christmas, soldier. Your mission starts soon!`;
+      }
+
+      function readCurrentPhaseAloud() {
+        ensureAudio();
+        if (state.scenePhase === 'COUNTDOWN') {
+          speakMilitary(`${state.countdownRemaining} seconds to prepare. Insert phone into your VR headset, recruit!`);
+        } else if (state.scenePhase === 'RECRUITMENT') {
+          speakMilitary('Attention, recruit. We have a special assignment for you this Christmas.');
+        } else if (state.scenePhase === 'MISSION') {
+          speakMilitary('Training range active. Aim at all five family member targets. Hold your gaze for one point five seconds or tap to fire.');
+        } else if (state.scenePhase === 'INVITATION') {
+          speakMilitary(getFullInvitationSpeech());
+        } else {
+          speakMilitary('Top secret Christmas operation. Tap or gaze at Start Mission to begin the twenty second preparation countdown.');
+        }
       }
 
       function playGunshot() {
@@ -571,7 +613,7 @@
           osc.type = 'triangle';
           osc.frequency.setValueAtTime(880, now);
           osc.frequency.setValueAtTime(1320, now + 0.12);
-          gain.gain.setValueAtTime(0.24, now);
+          gain.gain.setValueAtTime(0.26, now);
           gain.gain.exponentialRampToValueAtTime(0.001, now + 0.45);
           osc.connect(gain);
           gain.connect(audioCtx.destination);
@@ -579,18 +621,18 @@
           osc.stop(now + 0.46);
         } else {
           osc.type = 'sine';
-          osc.frequency.setValueAtTime(isUrgent ? 1050 : 680, now);
-          gain.gain.setValueAtTime(isUrgent ? 0.16 : 0.08, now);
-          gain.gain.exponentialRampToValueAtTime(0.001, now + (isUrgent ? 0.16 : 0.07));
+          osc.frequency.setValueAtTime(isUrgent ? 1120 : 680, now);
+          gain.gain.setValueAtTime(isUrgent ? 0.22 : 0.09, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + (isUrgent ? 0.18 : 0.07));
           osc.connect(gain);
           gain.connect(audioCtx.destination);
           osc.start(now);
-          osc.stop(now + (isUrgent ? 0.17 : 0.08));
+          osc.stop(now + (isUrgent ? 0.19 : 0.08));
         }
       }
 
       // =========================================================================
-      // 3. THREE.JS SCENE & DEDICATED STEREO EYE CAMERAS
+      // 3. THREE.JS SCENE & STEREO CAMERA (THREE.StereoCamera)
       // =========================================================================
       const scene = new THREE.Scene();
       scene.background = new THREE.Color(0x0b1628);
@@ -599,8 +641,9 @@
       const camera = new THREE.PerspectiveCamera(75, window.innerWidth / window.innerHeight, 0.1, 220);
       camera.position.set(0, 1.65, 0);
 
-      const leftCamera = new THREE.PerspectiveCamera(75, 0.5, 0.1, 220);
-      const rightCamera = new THREE.PerspectiveCamera(75, 0.5, 0.1, 220);
+      const stereoCamera = new THREE.StereoCamera();
+      stereoCamera.aspect = 0.5;
+      stereoCamera.eyeSep = state.ipd;
 
       const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' });
       renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
@@ -638,7 +681,7 @@
       });
 
       // =========================================================================
-      // 5. SNOWY PARK ENVIRONMENT
+      // 5. SNOWY CHRISTMAS PARK ENVIRONMENT
       // =========================================================================
       const starGeo = new THREE.BufferGeometry();
       const starCount = 600;
@@ -670,6 +713,21 @@
         stone.receiveShadow = true;
         scene.add(stone);
       }
+
+      // Park lampposts with warm glowing bulbs
+      const lampPostMat = new THREE.MeshStandardMaterial({ color: 0x1e293b, metalness: 0.6, roughness: 0.4 });
+      const lampBulbMat = new THREE.MeshBasicMaterial({ color: 0xffe4a0 });
+      [[-3.6, -5], [3.6, -11], [-3.8, 6], [3.8, 12]].forEach(([x, z]) => {
+        const pole = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.1, 3.6, 8), lampPostMat);
+        pole.position.set(x, 1.8, z);
+        scene.add(pole);
+        const globe = new THREE.Mesh(new THREE.SphereGeometry(0.24, 12, 12), lampBulbMat);
+        globe.position.set(x, 3.7, z);
+        scene.add(globe);
+        const pt = new THREE.PointLight(0xffd280, 0.7, 11);
+        pt.position.set(x, 3.5, z);
+        scene.add(pt);
+      });
 
       const bulbColors = [0xff4444, 0xffd166, 0x22c55e, 0x60a5fa];
       const stringBulbMeshes = [];
@@ -733,7 +791,7 @@
       scene.add(new THREE.Points(snowGeo, new THREE.PointsMaterial({ color: 0xf8fafc, size: 0.14, transparent: true, opacity: 0.85 })));
 
       // =========================================================================
-      // 6. SCENE 2 MILITARY TRAINING ZONE & 5 FAMILY-PHOTO TARGET BOARDS
+      // 6. SCENE 2 MILITARY ZONE & 5 INDIVIDUAL FAMILY-MEMBER TARGET PORTRAITS
       // =========================================================================
       const militaryGroup = new THREE.Group();
       militaryGroup.position.y = -4.5;
@@ -757,6 +815,15 @@
       addSandbagWall(3.8, -6.2, -0.28);
       addSandbagWall(0, 7.2, Math.PI);
 
+      // Military crates
+      const crateMat = new THREE.MeshStandardMaterial({ color: 0x3b4d36, roughness: 0.85 });
+      [[-5.0, -5.0, 0.4], [5.2, -4.6, -0.35]].forEach(([x, z, ry]) => {
+        const crate = new THREE.Mesh(new THREE.BoxGeometry(1.1, 0.85, 0.85), crateMat);
+        crate.position.set(x, 0.425, z);
+        crate.rotation.y = ry;
+        militaryGroup.add(crate);
+      });
+
       const beaconMat = new THREE.MeshBasicMaterial({ color: 0xef4444 });
       [[-4.2, -10.5], [4.2, -10.5]].forEach(([x, z]) => {
         const post = new THREE.Mesh(new THREE.CylinderGeometry(0.08, 0.12, 1.4, 8), new THREE.MeshStandardMaterial({ color: 0x334155 }));
@@ -767,135 +834,255 @@
         militaryGroup.add(bulb);
       });
 
-      // Procedural 5-member family squad target board texture (supports custom upload via familyPhotoInput)
-      const squadLabels = ['SQUAD 1', 'SQUAD 2', 'SQUAD 3', 'SQUAD 4', 'SQUAD 5'];
-      function buildFamilyTargetTexture(imgEl) {
+      // Exact individual portrait crop definitions for IMG_5410.jpg (left-to-right: 5 family members)
+      // Coordinates are normalized [x, y, width, height] inside the original photo
+      const FAMILY_MEMBERS = [
+        {
+          id: 1,
+          code: 'TARGET #1',
+          name: 'DAD',
+          outfit: 'Cap • Black Jacket • White Shirt',
+          crop: { x: 0.22, y: 0.26, w: 0.16, h: 0.40 },
+          colors: { bg: '#1e293b', jacket: '#111827', shirt: '#f8fafc', hat: '#334155', skin: '#e6b89c', glasses: true, bag: false }
+        },
+        {
+          id: 2,
+          code: 'TARGET #2',
+          name: 'TEEN (BLACK HOODIE)',
+          outfit: 'Black Hoodie • Sunglasses',
+          crop: { x: 0.34, y: 0.30, w: 0.14, h: 0.36 },
+          colors: { bg: '#1e3a5f', jacket: '#0f172a', shirt: '#0f172a', hat: null, skin: '#e6b89c', glasses: true, bag: false }
+        },
+        {
+          id: 3,
+          code: 'TARGET #3',
+          name: 'TALLER TEEN (NAVY)',
+          outfit: 'Dark Navy Pullover',
+          crop: { x: 0.44, y: 0.25, w: 0.15, h: 0.38 },
+          colors: { bg: '#172554', jacket: '#1e293b', shirt: '#1e293b', hat: null, skin: '#e6b89c', glasses: false, bag: false }
+        },
+        {
+          id: 4,
+          code: 'TARGET #4',
+          name: 'MOM',
+          outfit: 'Striped Shirt • Yellow Bag',
+          crop: { x: 0.52, y: 0.31, w: 0.14, h: 0.38 },
+          colors: { bg: '#1f2937', jacket: '#e2e8f0', shirt: '#334155', hat: null, skin: '#e6b89c', glasses: true, bag: true, striped: true }
+        },
+        {
+          id: 5,
+          code: 'TARGET #5',
+          name: 'TEEN (WARRIORS)',
+          outfit: 'Blue Hoodie • Beige Cap',
+          crop: { x: 0.61, y: 0.30, w: 0.15, h: 0.40 },
+          colors: { bg: '#0c4a6e', jacket: '#1d4ed8', shirt: '#facc15', hat: '#d6d3d1', skin: '#e6b89c', glasses: true, bag: false }
+        }
+      ];
+
+      function buildMemberTargetTexture(member, imgEl) {
         const c = document.createElement('canvas');
-        c.width = 512; c.height = 384;
+        c.width = 420;
+        c.height = 512;
         const ctx = c.getContext('2d');
 
         // Tactical frame background
         ctx.fillStyle = '#0f172a';
-        ctx.fillRect(0, 0, 512, 384);
+        ctx.fillRect(0, 0, c.width, c.height);
 
-        if (imgEl) {
-          // Cover-fit the family photo inside the board
-          const iw = imgEl.naturalWidth || imgEl.width || 512;
-          const ih = imgEl.naturalHeight || imgEl.height || 384;
-          const scale = Math.max(468 / iw, 310 / ih);
-          const dw = iw * scale;
-          const dh = ih * scale;
-          const dx = 256 - dw / 2;
-          const dy = 186 - dh / 2;
+        const frameX = 18, frameY = 46, frameW = 384, frameH = 400;
+
+        if (imgEl && imgEl.naturalWidth > 0) {
+          // Crop this specific family member from the photo
+          const sx = Math.max(0, member.crop.x * imgEl.naturalWidth);
+          const sy = Math.max(0, member.crop.y * imgEl.naturalHeight);
+          const sw = Math.min(imgEl.naturalWidth - sx, member.crop.w * imgEl.naturalWidth);
+          const sh = Math.min(imgEl.naturalHeight - sy, member.crop.h * imgEl.naturalHeight);
+
           ctx.save();
           ctx.beginPath();
-          ctx.rect(22, 24, 468, 314);
+          ctx.rect(frameX, frameY, frameW, frameH);
           ctx.clip();
-          ctx.drawImage(imgEl, dx, dy, dw, dh);
+          // Cover-fit cropped portrait into the target window
+          const scale = Math.max(frameW / sw, frameH / sh);
+          const dw = sw * scale;
+          const dh = sh * scale;
+          const dx = frameX + (frameW - dw) / 2;
+          const dy = frameY + (frameH - dh) / 2;
+          ctx.drawImage(imgEl, sx, sy, sw, sh, dx, dy, dw, dh);
           ctx.restore();
         } else {
-          // Stylized 5-member family squad silhouette fallback if offline
-          const grad = ctx.createLinearGradient(0, 24, 0, 338);
-          grad.addColorStop(0, '#1e3a5f');
-          grad.addColorStop(1, '#1e293b');
+          // Detailed illustrated military target portrait fallback (distinct outfit per member)
+          const col = member.colors;
+          ctx.save();
+          ctx.beginPath();
+          ctx.rect(frameX, frameY, frameW, frameH);
+          ctx.clip();
+
+          // Waterfront sky & ocean backdrop
+          const grad = ctx.createLinearGradient(0, frameY, 0, frameY + frameH);
+          grad.addColorStop(0, '#38bdf8');
+          grad.addColorStop(0.55, '#bae6fd');
+          grad.addColorStop(0.56, '#0284c7');
+          grad.addColorStop(1, '#0f172a');
           ctx.fillStyle = grad;
-          ctx.fillRect(22, 24, 468, 314);
-          const xs = [95, 175, 256, 337, 417];
-          xs.forEach((x, idx) => {
-            ctx.fillStyle = idx % 2 === 0 ? '#cbd5e1' : '#94a3b8';
+          ctx.fillRect(frameX, frameY, frameW, frameH);
+
+          // Shoulders / torso
+          ctx.fillStyle = col.jacket;
+          ctx.beginPath();
+          ctx.roundRect(102, 240, 216, 220, 48);
+          ctx.fill();
+
+          if (col.striped) {
+            ctx.fillStyle = '#0f172a';
+            for (let sy = 258; sy < 440; sy += 22) {
+              ctx.fillRect(102, sy, 216, 8);
+            }
+          } else if (member.id === 1) {
+            // Dad's white inner shirt
+            ctx.fillStyle = col.shirt;
+            ctx.fillRect(168, 244, 84, 210);
+          } else if (member.id === 5) {
+            // Warriors gold emblem hint
+            ctx.fillStyle = '#facc15';
             ctx.beginPath();
-            ctx.arc(x, 145, 26, 0, Math.PI * 2);
+            ctx.arc(210, 326, 36, 0, Math.PI * 2);
             ctx.fill();
-            ctx.fillRect(x - 30, 178, 60, 125);
-          });
+            ctx.fillStyle = '#1d4ed8';
+            ctx.beginPath();
+            ctx.arc(210, 326, 24, 0, Math.PI * 2);
+            ctx.fill();
+          }
+
+          if (col.bag) {
+            // Mom's yellow crossbody strap & bag
+            ctx.strokeStyle = '#ca8a04';
+            ctx.lineWidth = 8;
+            ctx.beginPath();
+            ctx.moveTo(138, 244);
+            ctx.lineTo(270, 420);
+            ctx.stroke();
+            ctx.fillStyle = '#eab308';
+            ctx.fillRect(236, 376, 62, 50);
+          }
+
+          // Neck & Head
+          ctx.fillStyle = col.skin;
+          ctx.fillRect(184, 206, 52, 42);
+          ctx.beginPath();
+          ctx.ellipse(210, 166, 56, 68, 0, 0, Math.PI * 2);
+          ctx.fill();
+
+          // Hair / Hat
+          if (col.hat) {
+            ctx.fillStyle = col.hat;
+            ctx.beginPath();
+            ctx.arc(210, 144, 58, Math.PI, 0);
+            ctx.fill();
+            ctx.fillRect(142, 134, 136, 16);
+          } else {
+            ctx.fillStyle = member.id === 3 ? '#7c4a2d' : '#292524';
+            ctx.beginPath();
+            ctx.arc(210, 138, 57, Math.PI * 0.92, Math.PI * 0.08);
+            ctx.fill();
+          }
+
+          // Sunglasses
+          if (col.glasses) {
+            ctx.fillStyle = member.id === 5 ? '#facc15' : '#09090b';
+            ctx.fillRect(166, 152, 38, 22);
+            ctx.fillRect(216, 152, 38, 22);
+            ctx.fillRect(204, 158, 12, 6);
+          } else {
+            ctx.fillStyle = '#1e293b';
+            ctx.beginPath(); ctx.arc(188, 164, 5, 0, Math.PI * 2); ctx.fill();
+            ctx.beginPath(); ctx.arc(232, 164, 5, 0, Math.PI * 2); ctx.fill();
+          }
+
+          // Smile
+          ctx.strokeStyle = '#7c2d12';
+          ctx.lineWidth = 4;
+          ctx.beginPath();
+          ctx.arc(210, 192, 18, 0.15 * Math.PI, 0.85 * Math.PI);
+          ctx.stroke();
+
+          ctx.restore();
         }
 
-        // Subtle military target overlay rings & crosshair
+        // Tactical red bullseye overlay
         ctx.strokeStyle = 'rgba(239, 68, 68, 0.72)';
         ctx.lineWidth = 4;
-        [42, 86, 130].forEach(r => {
+        [46, 98, 150].forEach(r => {
           ctx.beginPath();
-          ctx.arc(256, 182, r, 0, Math.PI * 2);
+          ctx.arc(210, 240, r, 0, Math.PI * 2);
           ctx.stroke();
         });
         ctx.strokeStyle = 'rgba(250, 204, 21, 0.85)';
         ctx.lineWidth = 2;
         ctx.beginPath();
-        ctx.moveTo(256, 35); ctx.lineTo(256, 330);
-        ctx.moveTo(95, 182); ctx.lineTo(417, 182);
+        ctx.moveTo(210, frameY + 12); ctx.lineTo(210, frameY + frameH - 12);
+        ctx.moveTo(frameX + 12, 240); ctx.lineTo(frameX + frameW - 12, 240);
         ctx.stroke();
 
-        // Top tactical header bar
-        ctx.fillStyle = 'rgba(2, 6, 23, 0.86)';
-        ctx.fillRect(0, 0, 512, 34);
+        // Top tactical header
+        ctx.fillStyle = 'rgba(2, 6, 23, 0.92)';
+        ctx.fillRect(0, 0, c.width, 44);
         ctx.fillStyle = '#facc15';
-        ctx.font = 'bold 16px monospace';
+        ctx.font = 'bold 20px monospace';
         ctx.textAlign = 'center';
-        ctx.fillText('★ FAMILY SQUAD TARGET – IMG_5410 ★', 256, 23);
+        ctx.fillText(`★ ${member.code}: ${member.name} ★`, 210, 29);
 
-        // Bottom label bar
-        ctx.fillStyle = 'rgba(2, 6, 23, 0.9)';
-        ctx.fillRect(0, 342, 512, 42);
+        // Bottom tactical label
+        ctx.fillStyle = 'rgba(2, 6, 23, 0.94)';
+        ctx.fillRect(0, 448, c.width, 64);
+        ctx.fillStyle = '#94a3b8';
+        ctx.font = 'bold 14px sans-serif';
+        ctx.fillText(member.outfit, 210, 472);
         ctx.fillStyle = '#34d399';
-        ctx.font = 'bold 18px monospace';
-        ctx.fillText('SHOOT / GAZE TO CLEAR', 256, 369);
+        ctx.font = 'bold 16px monospace';
+        ctx.fillText('GAZE 1.5s OR TAP TO CLEAR', 210, 496);
 
         const tex = new THREE.CanvasTexture(c);
         tex.encoding = THREE.sRGBEncoding;
         return tex;
       }
 
-      let familyTargetTex = buildFamilyTargetTexture(null);
-
-      // Attempt to load IMG_5410.jpg if hosted alongside index.html (with clean fallback)
-      const imgProbe = new Image();
-      imgProbe.crossOrigin = 'anonymous';
-      imgProbe.onload = function () {
-        familyTargetTex = buildFamilyTargetTexture(imgProbe);
-        targets.forEach(t => {
-          t.boardMat.map = familyTargetTex;
-          t.boardMat.needsUpdate = true;
-        });
-      };
-      imgProbe.src = 'IMG_5410.jpg';
-
-      familyPhotoInput.addEventListener('change', (e) => {
-        const file = e.target.files && e.target.files[0];
-        if (!file) return;
-        const reader = new FileReader();
-        reader.onload = function (ev) {
-          const customImg = new Image();
-          customImg.onload = function () {
-            familyTargetTex = buildFamilyTargetTexture(customImg);
-            targets.forEach(t => {
-              t.boardMat.map = familyTargetTex;
-              t.boardMat.needsUpdate = true;
-            });
-            showToast('Family squad targets updated!');
-          };
-          customImg.src = ev.target.result;
-        };
-        reader.readAsDataURL(file);
-      });
-
       const targets = [];
       const targetHitMeshes = [];
+
+      function updateAllTargetTextures(imgEl) {
+        targets.forEach((t, idx) => {
+          const newTex = buildMemberTargetTexture(FAMILY_MEMBERS[idx], imgEl);
+          if (t.boardMat.map) t.boardMat.map.dispose();
+          t.boardMat.map = newTex;
+          t.boardMat.needsUpdate = true;
+        });
+      }
+
+      // Create the 5 pop-up family-member targets
       [
         { x: 0, z: -10.5, y: 1.9 },
-        { x: -6.2, z: -9.5, y: 1.85 },
-        { x: 6.4, z: -9.0, y: 1.95 },
-        { x: -8.5, z: -2.0, y: 1.85 },
-        { x: 8.5, z: -1.5, y: 1.85 }
+        { x: -5.8, z: -9.5, y: 1.85 },
+        { x: 5.8, z: -9.2, y: 1.95 },
+        { x: -8.6, z: -2.4, y: 1.85 },
+        { x: 8.6, z: -2.0, y: 1.85 }
       ].forEach((pos, idx) => {
+        const member = FAMILY_MEMBERS[idx];
         const group = new THREE.Group();
-        const stand = new THREE.Mesh(new THREE.BoxGeometry(0.16, pos.y, 0.16), new THREE.MeshStandardMaterial({ color: 0x334155, metalness: 0.4 }));
+        const stand = new THREE.Mesh(
+          new THREE.BoxGeometry(0.16, pos.y, 0.16),
+          new THREE.MeshStandardMaterial({ color: 0x334155, metalness: 0.4 })
+        );
         stand.position.y = pos.y / 2;
         group.add(stand);
 
-        const boardMat = new THREE.MeshBasicMaterial({ map: familyTargetTex, side: THREE.DoubleSide });
-        const board = new THREE.Mesh(new THREE.PlaneGeometry(2.1, 1.58), boardMat);
+        const boardMat = new THREE.MeshBasicMaterial({
+          map: buildMemberTargetTexture(member, null),
+          side: THREE.DoubleSide
+        });
+        const board = new THREE.Mesh(new THREE.PlaneGeometry(1.78, 2.16), boardMat);
         board.position.y = pos.y;
-        board.userData = { targetIndex: idx, label: squadLabels[idx] };
+        board.userData = { targetIndex: idx, label: `${member.code} (${member.name})` };
         group.add(board);
         targetHitMeshes.push(board);
 
@@ -903,6 +1090,31 @@
         group.lookAt(0, pos.y, 0);
         militaryGroup.add(group);
         targets.push({ group, board, boardMat, hit: false, hitAnim: 0, shake: 0 });
+      });
+
+      // Automatically load IMG_5410.jpg if placed next to index.html
+      const autoPhoto = new Image();
+      autoPhoto.crossOrigin = 'anonymous';
+      autoPhoto.onload = function () {
+        updateAllTargetTextures(autoPhoto);
+        showToast('IMG_5410.jpg loaded: 5 individual portraits ready!');
+      };
+      autoPhoto.src = 'IMG_5410.jpg';
+
+      // Upload Family Photo input in Settings drawer
+      familyPhotoInput.addEventListener('change', (e) => {
+        const file = e.target.files && e.target.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = function (ev) {
+          const customImg = new Image();
+          customImg.onload = function () {
+            updateAllTargetTextures(customImg);
+            showToast('5 family member targets updated from photo!');
+          };
+          customImg.src = ev.target.result;
+        };
+        reader.readAsDataURL(file);
       });
 
       // Particle bursts
@@ -995,21 +1207,23 @@
           if (typeof DeviceOrientationEvent !== 'undefined' && typeof DeviceOrientationEvent.requestPermission === 'function') {
             const res = await DeviceOrientationEvent.requestPermission();
             if (res === 'granted') {
-      function readCurrentPhaseAloud() {
-        ensureAudio();
-        if (state.scenePhase === 'COUNTDOWN') {
-          speakMilitary(`${state.countdownRemaining} seconds to prepare. Insert your phone into your VR headset, recruit.`);
-        } else if (state.scenePhase === 'RECRUITMENT') {
-          speakMilitary('Attention, recruit. We have a special assignment for you this Christmas. Look around in 360 degrees. Initializing tactical shooting range.');
-        } else if (state.scenePhase === 'MISSION') {
-          speakMilitary('Training range active. Aim at all five family squad targets. Hold your gaze for one point five seconds, or tap the screen to fire. Every button can also be activated by gazing at it.');
-        } else if (state.scenePhase === 'INVITATION') {
-          speakMilitary(getFullInvitationSpeech());
-        } else {
-          speakMilitary('Top secret Christmas operation. Gaze at Start Mission for one point five seconds, or tap to begin in double-screen VR.');
+              attachSensorListenersOnce();
+              gyroStatusEl.textContent = 'Sensor: iOS Permission GRANTED';
+              showToast('Gyroscope enabled!');
+            } else {
+              gyroStatusEl.textContent = 'Sensor: Permission DENIED (using touch/mouse)';
+              showToast('Gyro denied – drag screen to look around');
+            }
+          } else {
+            attachSensorListenersOnce();
+            gyroStatusEl.textContent = 'Sensor: Listening (drag fallback active)';
+          }
+        } catch (err) {
+          gyroStatusEl.textContent = 'Sensor: Unavailable (drag fallback active)';
         }
       }
 
+      // Mouse / Touch Drag Fallbacks
       let isDragging = false, lastX = 0, lastY = 0, movedDist = 0;
       function onPointerDown(e) {
         if (e.target.closest('button, input, #settings-drawer, #start-screen, .holo-card')) return;
@@ -1049,12 +1263,13 @@
         if (e.code === 'Space') {
           e.preventDefault();
           if (state.scenePhase === 'START') startMission();
+          else if (state.scenePhase === 'COUNTDOWN') beginRecruitmentScene();
           else if (state.scenePhase === 'MISSION') fireWeapon();
         }
       });
 
       // =========================================================================
-      // 8. STORYLINE PHASES, COUNTDOWN, BRIEFING & INVITATION HUD
+      // 8. STORYLINE: 20s COUNTDOWN -> SCENE 1 -> SCENE 2 -> SCENE 3
       // =========================================================================
       let countdownTimer = null;
 
@@ -1070,18 +1285,18 @@
       }
 
       function renderCountdownHTML(num) {
-        const isFinal = num <= 5 && num > 0;
+        const isFinal = num <= 3 && num > 0;
         const display = num > 0 ? num : 'GO!';
         const html = `
           <div class="holo-card text-center">
-            <div class="text-[10px] font-mono-tech text-yellow-400 tracking-widest mb-1">PREPARATION TIME</div>
-            <div class="font-mono-tech font-extrabold leading-none my-1 ${isFinal ? 'text-red-400' : num === 0 ? 'text-emerald-400' : 'text-yellow-300'}" style="font-size: clamp(2.8rem, 11vw, 5.2rem);">
+            <div class="text-[11px] font-mono-tech text-yellow-400 tracking-widest font-bold mb-1">PREPARATION TIME</div>
+            <div class="countdown-num font-mono-tech font-extrabold leading-none my-2 ${isFinal ? 'text-red-400' : num === 0 ? 'text-emerald-400' : 'text-yellow-300'}" style="font-size: clamp(3.2rem, 12vw, 5.8rem);">
               ${display}
             </div>
-            <p class="text-[11px] sm:text-xs text-slate-200 mb-3">
-              Insert your phone into your VR headset and get ready, recruit.
+            <p class="text-xs sm:text-sm font-semibold text-slate-100 mb-3">
+              Insert phone into your VR headset, recruit!
             </p>
-            <button data-gaze-action="skip-countdown" class="gaze-btn px-4 py-2 rounded-lg bg-slate-800 hover:bg-slate-700 border border-yellow-500/60 text-yellow-300 font-bold text-[11px] tracking-wider cursor-pointer">
+            <button data-gaze-action="skip-countdown" class="gaze-btn px-5 py-2.5 rounded-lg bg-slate-800 hover:bg-slate-700 border border-yellow-500/70 text-yellow-300 font-bold text-xs tracking-wider cursor-pointer">
               <span class="gaze-fill"></span><span class="relative z-10">SKIP ▸</span>
             </button>
           </div>`;
@@ -1101,7 +1316,7 @@
         clearCountdown();
         state.scenePhase = 'RECRUITMENT';
         setBriefingVisible(true);
-        speakMilitary('Attention, recruit. We have a special assignment for you this Christmas. Look around in 360 degrees.');
+        speakMilitary('Attention, recruit. We have a special assignment for you this Christmas...');
         showToast('SCENE 1: Look around in 360°');
 
         clearTimeout(window.__missionTimer);
@@ -1154,7 +1369,10 @@
           slot.innerHTML = html;
           slot.classList.remove('hidden');
           slot.querySelectorAll('[data-gaze-action]').forEach(el => {
-            el.addEventListener('click', () => executeAction(el.dataset.gazeAction));
+            el.addEventListener('click', (e) => {
+              e.stopPropagation();
+              executeAction(el.dataset.gazeAction);
+            });
           });
         });
       }
@@ -1168,8 +1386,8 @@
         btnReadAloud.classList.remove('hidden');
         reticles.forEach(r => { r.style.opacity = '1'; });
         playAlarmShift();
-        speakMilitary('Training range active. All five family squad targets are up. Gaze at a target for one point five seconds or tap to fire.');
-        showToast('SCENE 2: Clear all 5 Family Squad targets!');
+        speakMilitary('Training range active. All five family member targets are up. Gaze at a target for one point five seconds or tap to fire.');
+        showToast('SCENE 2: Clear all 5 Family Member targets!');
       }
 
       function enterScene3Invitation() {
@@ -1221,13 +1439,13 @@
         state.missionTransition = 0;
         militaryGroup.position.y = -4.5;
 
-        // 20-second preparation countdown before Scene 1
+        // Mandatory 20-second preparation countdown
         state.scenePhase = 'COUNTDOWN';
         state.countdownRemaining = 20;
         renderCountdownHTML(state.countdownRemaining);
         playCountdownTick(false, false);
         speakMilitary('Twenty seconds to prepare. Insert your phone into your VR headset, recruit.');
-        showToast('Preparation countdown: 20s');
+        showToast('PREPARATION TIME: 20s');
 
         countdownTimer = setInterval(() => {
           state.countdownRemaining--;
@@ -1235,7 +1453,7 @@
             renderCountdownHTML(state.countdownRemaining);
             playCountdownTick(state.countdownRemaining <= 3, false);
             if (state.countdownRemaining === 5) {
-              speakMilitary('Five, four, three, two, one... Mission start!');
+              speakMilitary('Five, four, three, two, one. Mission start!');
             }
           } else {
             renderCountdownHTML(0);
@@ -1329,12 +1547,14 @@
             state.ipd = Math.max(0.030, +(state.ipd - 0.004).toFixed(3));
             ipdSlider.value = String(state.ipd);
             ipdVal.textContent = state.ipd.toFixed(3) + ' m';
+            stereoCamera.eyeSep = state.ipd;
             showToast(`IPD: ${state.ipd.toFixed(3)} m`);
             break;
           case 'ipd-plus':
             state.ipd = Math.min(0.100, +(state.ipd + 0.004).toFixed(3));
             ipdSlider.value = String(state.ipd);
             ipdVal.textContent = state.ipd.toFixed(3) + ' m';
+            stereoCamera.eyeSep = state.ipd;
             showToast(`IPD: ${state.ipd.toFixed(3)} m`);
             break;
           case 'radio-toggle':
@@ -1354,6 +1574,7 @@
 
       ipdSlider.addEventListener('input', () => {
         state.ipd = parseFloat(ipdSlider.value);
+        stereoCamera.eyeSep = state.ipd;
         ipdVal.textContent = state.ipd.toFixed(3) + ' m';
       });
 
@@ -1364,7 +1585,7 @@
       applyVrModeUI();
 
       // =========================================================================
-      // 10. MAIN RENDER LOOP (SINGLE CAMERA SOURCE + GAZE BUTTONS & TARGETS)
+      // 10. MAIN RENDER LOOP (THREE.StereoCamera + GAZE BUTTONS & TARGETS)
       // =========================================================================
       let lastTime = performance.now();
       const targetQuat = new THREE.Quaternion();
@@ -1374,7 +1595,6 @@
       function findHoveredGazeButton() {
         const w = window.innerWidth;
         const h = window.innerHeight;
-        // Sample center of left eye (or full screen in single mode) and center of right eye in VR mode
         const points = state.vrMode
           ? [[w * 0.25, h * 0.5], [w * 0.75, h * 0.5]]
           : [[w * 0.5, h * 0.5]];
@@ -1420,7 +1640,7 @@
           if (i % 5 === 0) b.scale.setScalar(0.85 + Math.sin(tSec * 2.5 + i) * 0.25);
         });
 
-        // Snow
+        // Falling snow
         const sp = snowGeo.attributes.position.array;
         for (let i = 0; i < snowCount; i++) {
           sp[i * 3 + 1] -= dt * (1.2 + (i % 3) * 0.3);
@@ -1465,7 +1685,7 @@
           b.pts.material.opacity = b.life;
         }
 
-        // 3. Unified Gaze-Dwell Controller (DOM Buttons + 3D Family Squad Targets)
+        // 3. Unified Gaze-Dwell Controller (DOM Buttons + 3D Family Member Targets)
         const hoveredBtn = findHoveredGazeButton();
         let activeKey = null;
         let activeAction = null;
@@ -1488,7 +1708,6 @@
           }
         }
 
-        // Reset button gaze visuals
         document.querySelectorAll('.gaze-btn').forEach(btn => {
           const isCurrent = hoveredBtn && btn.dataset.gazeAction === hoveredBtn.dataset.gazeAction;
           btn.classList.toggle('gaze-hover', Boolean(isCurrent));
@@ -1527,7 +1746,7 @@
           gazeCircles.forEach(c => { c.style.strokeDashoffset = '157.1'; });
         }
 
-        // 4. Render: Single Camera Source -> SBS Stereo or Single View
+        // 4. Render: THREE.StereoCamera SBS Mode or Single View
         const w = window.innerWidth;
         const h = window.innerHeight;
         if (state.vrMode) {
@@ -1536,18 +1755,23 @@
           camera.updateProjectionMatrix();
           camera.updateMatrixWorld(true);
 
+          stereoCamera.eyeSep = state.ipd;
+          stereoCamera.aspect = halfW / h;
+          stereoCamera.update(camera);
+
+          // Explicitly sync live camera quaternion & IPD-offset positions into cameraL/cameraR
           const eyeOffset = state.ipd * 0.5;
           rightVec.set(1, 0, 0).applyQuaternion(camera.quaternion);
 
-          leftCamera.projectionMatrix.copy(camera.projectionMatrix);
-          leftCamera.quaternion.copy(camera.quaternion);
-          leftCamera.position.copy(camera.position).addScaledVector(rightVec, -eyeOffset);
-          leftCamera.updateMatrixWorld(true);
+          stereoCamera.cameraL.quaternion.copy(camera.quaternion);
+          stereoCamera.cameraL.position.copy(camera.position).addScaledVector(rightVec, -eyeOffset);
+          stereoCamera.cameraL.projectionMatrix.copy(camera.projectionMatrix);
+          stereoCamera.cameraL.updateMatrixWorld(true);
 
-          rightCamera.projectionMatrix.copy(camera.projectionMatrix);
-          rightCamera.quaternion.copy(camera.quaternion);
-          rightCamera.position.copy(camera.position).addScaledVector(rightVec, eyeOffset);
-          rightCamera.updateMatrixWorld(true);
+          stereoCamera.cameraR.quaternion.copy(camera.quaternion);
+          stereoCamera.cameraR.position.copy(camera.position).addScaledVector(rightVec, eyeOffset);
+          stereoCamera.cameraR.projectionMatrix.copy(camera.projectionMatrix);
+          stereoCamera.cameraR.updateMatrixWorld(true);
 
           renderer.autoClear = false;
           renderer.setScissorTest(false);
@@ -1557,11 +1781,11 @@
           renderer.setScissorTest(true);
           renderer.setScissor(0, 0, halfW, h);
           renderer.setViewport(0, 0, halfW, h);
-          renderer.render(scene, leftCamera);
+          renderer.render(scene, stereoCamera.cameraL);
 
           renderer.setScissor(halfW, 0, w - halfW, h);
           renderer.setViewport(halfW, 0, w - halfW, h);
-          renderer.render(scene, rightCamera);
+          renderer.render(scene, stereoCamera.cameraR);
           renderer.setScissorTest(false);
         } else {
           renderer.autoClear = true;
