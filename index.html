@@ -1294,27 +1294,54 @@
         const w = window.innerWidth;
         const h = window.innerHeight;
         if (state.vrMode) {
+          // 1. Force world matrix update on the main camera AFTER gyro/touch/mouse quaternion update
           camera.aspect = (w * 0.5) / h;
           camera.updateProjectionMatrix();
+          camera.updateMatrixWorld(true);
+
+          // 2. Sync StereoCamera & explicitly apply live camera position/quaternion + IPD offset
+          // (avoids Three.js StereoCamera caching/stale matrixWorld issues in SBS mode)
           stereoCamera.aspect = 0.5;
           stereoCamera.eyeSep = state.ipd;
           stereoCamera.update(camera);
 
+          const eyeOffset = state.ipd * 0.5;
+          const rightVec = new THREE.Vector3(1, 0, 0).applyQuaternion(camera.quaternion);
+
+          stereoCamera.cameraL.projectionMatrix.copy(camera.projectionMatrix);
+          stereoCamera.cameraL.quaternion.copy(camera.quaternion);
+          stereoCamera.cameraL.position.copy(camera.position).addScaledVector(rightVec, -eyeOffset);
+          stereoCamera.cameraL.updateMatrixWorld(true);
+
+          stereoCamera.cameraR.projectionMatrix.copy(camera.projectionMatrix);
+          stereoCamera.cameraR.quaternion.copy(camera.quaternion);
+          stereoCamera.cameraR.position.copy(camera.position).addScaledVector(rightVec, eyeOffset);
+          stereoCamera.cameraR.updateMatrixWorld(true);
+
+          // 3. Clear full buffer once, then render left and right eye viewports
+          renderer.autoClear = false;
+          renderer.setScissorTest(false);
+          renderer.setViewport(0, 0, w, h);
+          renderer.clear();
+
           renderer.setScissorTest(true);
+          const halfW = Math.floor(w / 2);
           // Left eye
-          renderer.setScissor(0, 0, Math.floor(w / 2), h);
-          renderer.setViewport(0, 0, Math.floor(w / 2), h);
+          renderer.setScissor(0, 0, halfW, h);
+          renderer.setViewport(0, 0, halfW, h);
           renderer.render(scene, stereoCamera.cameraL);
           // Right eye
-          renderer.setScissor(Math.floor(w / 2), 0, Math.ceil(w / 2), h);
-          renderer.setViewport(Math.floor(w / 2), 0, Math.ceil(w / 2), h);
+          renderer.setScissor(halfW, 0, w - halfW, h);
+          renderer.setViewport(halfW, 0, w - halfW, h);
           renderer.render(scene, stereoCamera.cameraR);
           renderer.setScissorTest(false);
         } else {
+          renderer.autoClear = true;
           renderer.setScissorTest(false);
           renderer.setViewport(0, 0, w, h);
           camera.aspect = w / h;
           camera.updateProjectionMatrix();
+          camera.updateMatrixWorld(true);
           renderer.render(scene, camera);
         }
       }
