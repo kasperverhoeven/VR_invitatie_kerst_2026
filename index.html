@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
-  <title>TOP SECRET – The Park VR Antwerp | 360° Christmas Mission v5.3</title>
+  <title>TOP SECRET – The Park VR Antwerp | 360° Christmas Mission v5.4</title>
   <!-- Tailwind CSS for responsive HUD styling -->
   <script src="https://cdn.tailwindcss.com"></script>
   <!-- Three.js r160 from CDN -->
@@ -96,6 +96,15 @@
       font-size: 12.5px;
       line-height: 1.42;
       color: #e2e8f0;
+    }
+    .holo-card.countdown-card {
+      background: linear-gradient(155deg, rgba(6, 20, 16, 0.62), rgba(10, 18, 28, 0.68));
+      border: 1px solid rgba(250, 204, 21, 0.72);
+      backdrop-filter: blur(3px);
+      pointer-events: none;
+    }
+    .holo-card.countdown-card button {
+      pointer-events: auto;
     }
     body.vr-active .holo-card {
       width: 93%; max-width: 315px;
@@ -296,7 +305,7 @@
   <div id="start-screen" class="fixed inset-0 z-40 flex items-center justify-center p-4 bg-gradient-to-b from-slate-950/75 via-emerald-950/70 to-slate-950/85 backdrop-blur-sm">
     <div class="w-full max-w-md rounded-2xl bg-slate-950/92 border border-yellow-500/50 p-6 shadow-2xl pulse-tactical text-center">
       <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-red-900/60 border border-red-500/50 text-red-200 text-[11px] font-mono-tech tracking-widest mb-3">
-        <span>★</span> TOP SECRET – CHRISTMAS OPERATION <span class="text-yellow-300 font-bold">v5.3</span> <span>★</span>
+        <span>★</span> TOP SECRET – CHRISTMAS OPERATION <span class="text-yellow-300 font-bold">v5.4</span> <span>★</span>
       </div>
       <h1 class="text-2xl sm:text-3xl font-extrabold text-transparent bg-clip-text bg-gradient-to-r from-yellow-300 via-amber-200 to-emerald-300 tracking-tight mb-1">
         THE PARK VR ANTWERP
@@ -360,6 +369,7 @@
       const state = {
         scenePhase: 'START', // 'START' | 'COUNTDOWN' | 'RECRUITMENT' | 'MISSION' | 'INVITATION'
         vrMode: true,        // Default to Double-Screen SBS VR Mode
+        canShoot: false,     // Locked during 20s preparation countdown
         muted: false,
         radioFilter: true,
         ipd: 0.064,
@@ -1358,7 +1368,7 @@
       function onPointerUp() {
         if (!isDragging) return;
         isDragging = false;
-        if (movedDist < 12 && state.scenePhase === 'MISSION') fireWeapon();
+        if (movedDist < 12 && state.scenePhase === 'MISSION' && state.canShoot) fireWeapon();
       }
       window.addEventListener('mousedown', onPointerDown);
       window.addEventListener('mousemove', onPointerMove);
@@ -1377,7 +1387,7 @@
           e.preventDefault();
           if (state.scenePhase === 'START') startMission();
           else if (state.scenePhase === 'COUNTDOWN') beginRecruitmentScene();
-          else if (state.scenePhase === 'MISSION') fireWeapon();
+          else if (state.scenePhase === 'MISSION' && state.canShoot) fireWeapon();
         }
       });
 
@@ -1401,15 +1411,15 @@
         const isFinal = num <= 3 && num > 0;
         const display = num > 0 ? num : 'GO!';
         const html = `
-          <div class="holo-card text-center">
+          <div class="holo-card countdown-card text-center">
             <div class="text-[11px] font-mono-tech text-yellow-400 tracking-widest font-bold mb-1">PREPARATION TIME</div>
             <div class="countdown-num font-mono-tech font-extrabold leading-none my-2 ${isFinal ? 'text-red-400' : num === 0 ? 'text-emerald-400' : 'text-yellow-300'}" style="font-size: clamp(3.2rem, 12vw, 5.8rem);">
               ${display}
             </div>
             <p class="text-xs sm:text-sm font-semibold text-slate-100 mb-3">
-              Insert phone into your VR headset, recruit!
+              Look around to calibrate your headset
             </p>
-            <button data-gaze-action="skip-countdown" class="gaze-btn px-5 py-2.5 rounded-lg bg-slate-800 hover:bg-slate-700 border border-yellow-500/70 text-yellow-300 font-bold text-xs tracking-wider cursor-pointer">
+            <button data-gaze-action="skip-countdown" class="gaze-btn px-5 py-2.5 rounded-lg bg-slate-800/90 hover:bg-slate-700 border border-yellow-500/70 text-yellow-300 font-bold text-xs tracking-wider cursor-pointer">
               <span class="gaze-fill"></span><span class="relative z-10">SKIP ▸</span>
             </button>
           </div>`;
@@ -1427,6 +1437,7 @@
 
       function beginRecruitmentScene() {
         clearCountdown();
+        state.canShoot = true;
         state.scenePhase = 'RECRUITMENT';
         setBriefingVisible(true);
         speakMilitary('Attention, recruit. We have a special assignment for you this Christmas…');
@@ -1533,6 +1544,7 @@
         requestGyroPermission();
         ensureAudio();
         state.vrMode = true;
+        state.canShoot = false;
         applyVrModeUI();
         try {
           if (!document.fullscreenElement && document.documentElement.requestFullscreen) {
@@ -1553,13 +1565,13 @@
         state.missionTransition = 0;
         militaryGroup.position.y = -4.5;
 
-        // Mandatory 20-second preparation countdown
+        // Mandatory 20-second preparation countdown (semi-transparent popup, live 3D gyro active)
         state.scenePhase = 'COUNTDOWN';
         state.countdownRemaining = 20;
         renderCountdownHTML(state.countdownRemaining);
         playCountdownTick(false, false);
-        speakMilitary('Twenty seconds to prepare. Insert your phone into your VR headset, recruit.');
-        showToast('PREPARATION TIME: 20s');
+        speakMilitary('Twenty seconds to prepare. Look around to calibrate your headset, recruit.');
+        showToast('PREPARATION TIME: 20s • Calibrate headset');
 
         countdownTimer = setInterval(() => {
           state.countdownRemaining--;
@@ -1582,6 +1594,7 @@
       }
 
       function fireWeapon() {
+        if (!state.canShoot) return;
         playGunshot();
         muzzleFlashEl.style.opacity = '1';
         setTimeout(() => { muzzleFlashEl.style.opacity = '0'; }, 75);
@@ -1823,7 +1836,7 @@
         if (hoveredBtn) {
           activeKey = 'btn:' + hoveredBtn.dataset.gazeAction;
           activeAction = hoveredBtn.dataset.gazeAction;
-        } else if (state.scenePhase === 'MISSION') {
+        } else if (state.scenePhase === 'MISSION' && state.canShoot) {
           raycaster.setFromCamera(centerNDC, camera);
           const hits = raycaster.intersectObjects(targetHitMeshes, false);
           if (hits.length > 0) {
