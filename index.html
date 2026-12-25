@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
-  <title>TOP SECRET – The Park VR Antwerp | 360° Christmas Mission v5.4</title>
+  <title>TOP SECRET – The Park VR Antwerp | 360° Christmas Mission v5.5</title>
   <!-- Tailwind CSS for responsive HUD styling -->
   <script src="https://cdn.tailwindcss.com"></script>
   <!-- Three.js r160 from CDN -->
@@ -201,6 +201,9 @@
       <div id="hud-gyro-pill" class="px-2 py-1.5 rounded-lg bg-slate-950/80 border border-slate-700/80 backdrop-blur-md text-[10px] font-mono-tech text-amber-300 shadow-lg">
         GYRO: <span id="hud-gyro-state" class="font-bold">TAP ENABLE</span>
       </div>
+      <button id="btn-hud-enable-gyro" data-gaze-action="enable-gyro" class="gaze-btn px-2.5 py-1.5 rounded-lg bg-emerald-700/90 hover:bg-emerald-600 border border-emerald-400/60 text-white text-xs font-semibold backdrop-blur-md cursor-pointer">
+        <span class="gaze-fill"></span><span class="relative z-10">Enable Gyro</span>
+      </button>
       <div id="hud-status" class="hidden px-2.5 py-1.5 rounded-lg bg-slate-950/80 border border-emerald-500/40 backdrop-blur-md text-xs font-mono-tech text-emerald-300 shadow-lg">
         SQUAD: <span id="targets-hit" class="text-yellow-300 font-bold">0</span>/<span id="targets-total">5</span>
       </div>
@@ -305,7 +308,7 @@
   <div id="start-screen" class="fixed inset-0 z-40 flex items-center justify-center p-4 bg-gradient-to-b from-slate-950/75 via-emerald-950/70 to-slate-950/85 backdrop-blur-sm">
     <div class="w-full max-w-md rounded-2xl bg-slate-950/92 border border-yellow-500/50 p-6 shadow-2xl pulse-tactical text-center">
       <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-red-900/60 border border-red-500/50 text-red-200 text-[11px] font-mono-tech tracking-widest mb-3">
-        <span>★</span> TOP SECRET – CHRISTMAS OPERATION <span class="text-yellow-300 font-bold">v5.4</span> <span>★</span>
+        <span>★</span> TOP SECRET – CHRISTMAS OPERATION <span class="text-yellow-300 font-bold">v5.5</span> <span>★</span>
       </div>
       <h1 class="text-2xl sm:text-3xl font-extrabold text-transparent bg-clip-text bg-gradient-to-r from-yellow-300 via-amber-200 to-emerald-300 tracking-tight mb-1">
         THE PARK VR ANTWERP
@@ -378,6 +381,7 @@
         targetsHit: 0,
         totalTargets: 5,
         gyroMode: 'none',
+        gyroPermissionGranted: false,
         listenersAttached: false,
         lastOrientationTs: 0,
         lon: 0,
@@ -740,7 +744,19 @@
         }, 1500);
       }
 
-      function requestGyroPermission() {
+      function initGyroTracking() {
+        attachSensorListenersOnce();
+        if (state.gyroMode === 'orientation') {
+          gyroStatusEl.textContent = 'Sensor: Gyroscope LIVE';
+          setGyroPill('LIVE', 'border-emerald-500/60 text-emerald-300');
+        } else {
+          gyroStatusEl.textContent = 'Sensor: Listening after countdown…';
+          setGyroPill('WAITING…', 'border-emerald-500/50 text-emerald-200');
+        }
+      }
+      const startGyroListeners = initGyroTracking;
+
+      function requestGyroPermission(autoStart = true) {
         try {
           const needsOrientPerm = typeof DeviceOrientationEvent !== 'undefined' && typeof DeviceOrientationEvent.requestPermission === 'function';
           const needsMotionPerm = typeof DeviceMotionEvent !== 'undefined' && typeof DeviceMotionEvent.requestPermission === 'function';
@@ -752,23 +768,32 @@
 
             Promise.all([pOrient, pMotion]).then(([resO, resM]) => {
               if (resO === 'granted' || resM === 'granted') {
-                attachSensorListenersOnce();
-                gyroStatusEl.textContent = 'Sensor: iOS Permission GRANTED';
-                setGyroPill('WAITING…', 'border-emerald-500/50 text-emerald-200');
-                showToast('Gyroscope enabled!');
+                state.gyroPermissionGranted = true;
+                if (autoStart) {
+                  initGyroTracking();
+                  showToast('Gyroscope enabled!');
+                } else {
+                  gyroStatusEl.textContent = 'Sensor: Ready (starts after countdown)';
+                  setGyroPill('READY', 'border-emerald-500/50 text-emerald-200');
+                }
               } else {
+                state.gyroPermissionGranted = false;
                 gyroStatusEl.textContent = 'Sensor: Permission DENIED (drag fallback)';
                 setGyroPill('DENIED', 'border-red-500/60 text-red-300');
-                showToast('Gyro denied – drag screen to look around');
+                showToast('Gyro denied – tap Enable Gyro or drag screen');
               }
             }).catch(() => {
               gyroStatusEl.textContent = 'Sensor: Permission error (drag fallback)';
               setGyroPill('NO SENSOR', 'border-amber-500/60 text-amber-300');
             });
           } else {
-            attachSensorListenersOnce();
-            gyroStatusEl.textContent = 'Sensor: Listening (drag fallback active)';
-            setGyroPill('LISTENING', 'border-yellow-500/50 text-yellow-200');
+            state.gyroPermissionGranted = true;
+            if (autoStart) {
+              initGyroTracking();
+            } else {
+              gyroStatusEl.textContent = 'Sensor: Ready (starts after countdown)';
+              setGyroPill('READY', 'border-yellow-500/50 text-yellow-200');
+            }
           }
         } catch (err) {
           gyroStatusEl.textContent = 'Sensor: Unavailable (drag fallback active)';
@@ -1439,9 +1464,11 @@
         clearCountdown();
         state.canShoot = true;
         state.scenePhase = 'RECRUITMENT';
+        // Explicitly start gyroscope tracking AFTER the 20-second countdown finishes
+        initGyroTracking();
         setBriefingVisible(true);
         speakMilitary('Attention, recruit. We have a special assignment for you this Christmas…');
-        showToast('SCENE 1: Look around in 360°');
+        showToast('SCENE 1: Gyroscope active – look around in 360°');
 
         clearTimeout(window.__missionTimer);
         window.__missionTimer = setTimeout(() => {
@@ -1457,10 +1484,21 @@
               “Attention, recruit.<br/>We have a special assignment for you this Christmas…”
             </p>
             <div class="mt-2 text-[11px] font-mono-tech text-emerald-300">LOOK AROUND IN 360° • SQUAD RANGE LOADING</div>
+            <button data-gaze-action="enable-gyro" class="gaze-btn mt-3 px-4 py-1.5 rounded-lg bg-emerald-700/90 hover:bg-emerald-600 border border-emerald-400/60 text-white font-bold text-[11px] cursor-pointer">
+              <span class="gaze-fill"></span><span class="relative z-10">Enable Gyro</span>
+            </button>
           </div>`;
         briefingSlots.forEach(slot => {
           slot.innerHTML = visible ? html : '';
           slot.classList.toggle('hidden', !visible);
+          if (visible) {
+            slot.querySelectorAll('[data-gaze-action]').forEach(el => {
+              el.addEventListener('click', (e) => {
+                e.stopPropagation();
+                executeAction(el.dataset.gazeAction);
+              });
+            });
+          }
         });
       }
 
@@ -1540,8 +1578,8 @@
       }
 
       function startMission() {
-        // Call iOS permission synchronously FIRST before any async work or timers
-        requestGyroPermission();
+        // Request iOS permission inside the user gesture, but defer starting listeners until after the 20s countdown
+        requestGyroPermission(false);
         ensureAudio();
         state.vrMode = true;
         state.canShoot = false;
@@ -1665,7 +1703,8 @@
             else document.exitFullscreen?.().catch(() => {});
             break;
           case 'enable-gyro':
-            requestGyroPermission();
+            requestGyroPermission(true);
+            initGyroTracking();
             break;
           case 'recenter':
             state.lon = 0;
