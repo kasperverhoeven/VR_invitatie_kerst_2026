@@ -159,6 +159,7 @@
         </svg>
         <div class="reticle-dot"></div>
       </div>
+      <div class="countdown-slot hidden absolute inset-0 flex items-center justify-center p-2"></div>
       <div class="briefing-slot hidden absolute inset-0 flex items-center justify-center p-2"></div>
       <div class="invitation-slot hidden absolute inset-0 flex items-center justify-center p-2"></div>
     </div>
@@ -173,6 +174,7 @@
         </svg>
         <div class="reticle-dot"></div>
       </div>
+      <div class="countdown-slot hidden absolute inset-0 flex items-center justify-center p-2"></div>
       <div class="briefing-slot hidden absolute inset-0 flex items-center justify-center p-2"></div>
       <div class="invitation-slot hidden absolute inset-0 flex items-center justify-center p-2"></div>
     </div>
@@ -338,7 +340,7 @@
       // =========================================================================
       const urlParams = new URLSearchParams(window.location.search);
       const state = {
-        scenePhase: 'START', // 'START' | 'RECRUITMENT' | 'MISSION' | 'INVITATION'
+        scenePhase: 'START', // 'START' | 'COUNTDOWN' | 'RECRUITMENT' | 'MISSION' | 'INVITATION'
         vrMode: true,        // Default to Double-Screen SBS VR Mode
         muted: false,
         radioFilter: true,
@@ -357,7 +359,8 @@
         gazeKey: null,
         gazeTime: 0,
         gazeDuration: 1.5,
-        missionTransition: 0
+        missionTransition: 0,
+        countdownRemaining: 20
       };
 
       // DOM refs
@@ -397,6 +400,7 @@
       const toastEl = document.getElementById('toast');
       const reticles = [document.getElementById('reticle-left'), document.getElementById('reticle-right')];
       const gazeCircles = reticles.map(r => r.querySelector('.gaze-progress'));
+      const countdownSlots = Array.from(document.querySelectorAll('.countdown-slot'));
       const briefingSlots = Array.from(document.querySelectorAll('.briefing-slot'));
       const invitationSlots = Array.from(document.querySelectorAll('.invitation-slot'));
 
@@ -558,51 +562,30 @@
         });
       }
 
-      function pickMilitaryVoice() {
-        if (!('speechSynthesis' in window)) return null;
-        const voices = window.speechSynthesis.getVoices() || [];
-        const preferred = voices.find(v => /en-GB|en-US|Daniel|Arthur|Alex|Fred|Google UK English Male/i.test(v.name + ' ' + v.lang));
-        return preferred || voices.find(v => /^en/i.test(v.lang)) || null;
-      }
-
-      function speakMilitary(text) {
-        if (state.muted || !('speechSynthesis' in window)) return;
-        try {
-          playRadioBeep();
-          window.speechSynthesis.cancel();
-          const utter = new SpeechSynthesisUtterance(text);
-          const voice = pickMilitaryVoice();
-          if (voice) utter.voice = voice;
-          utter.lang = (voice && voice.lang) || 'en-US';
-          utter.rate = 0.92;
-          utter.pitch = 0.76;
-          utter.volume = 1.0;
-          window.speechSynthesis.speak(utter);
-        } catch (e) { /* Ignore TTS errors */ }
-      }
-
-      function getFullInvitationSpeech() {
-        return (
-          'Top secret, military operation. Mission: The Park VR Antwerp. ' +
-          'Dear recruit, this Christmas, you have been selected for a very special mission. ' +
-          'Your assignment: enter the virtual battlefield, grab your equipment and prove your shooting skills. ' +
-          'Location: The Park VR Antwerp, Zuidkaai, Antwerp. ' +
-          `Date: ${state.date}. Time: ${state.time}. ` +
-          'Objective: survive, shoot and have fun! Mission status: accepted. ' +
-          'Merry Christmas, soldier. Your mission starts soon!'
-        );
-      }
-
-      function readCurrentPhaseAloud() {
-        ensureAudio();
-        if (state.scenePhase === 'RECRUITMENT') {
-          speakMilitary('Attention, recruit. We have a special assignment for you this Christmas. Look around in 360 degrees. Initializing tactical shooting range.');
-        } else if (state.scenePhase === 'MISSION') {
-          speakMilitary('Training range active. Aim at all five family squad targets. Hold your gaze for one point five seconds, or tap the screen to fire. Every button can also be activated by gazing at it.');
-        } else if (state.scenePhase === 'INVITATION') {
-          speakMilitary(getFullInvitationSpeech());
+      function playCountdownTick(isUrgent, isGo) {
+        if (state.muted || !audioCtx) return;
+        const now = audioCtx.currentTime;
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        if (isGo) {
+          osc.type = 'triangle';
+          osc.frequency.setValueAtTime(880, now);
+          osc.frequency.setValueAtTime(1320, now + 0.12);
+          gain.gain.setValueAtTime(0.24, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.45);
+          osc.connect(gain);
+          gain.connect(audioCtx.destination);
+          osc.start(now);
+          osc.stop(now + 0.46);
         } else {
-          speakMilitary('Top secret Christmas operation. Gaze at Start Mission for one point five seconds, or tap to begin in double-screen VR.');
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(isUrgent ? 1050 : 680, now);
+          gain.gain.setValueAtTime(isUrgent ? 0.16 : 0.08, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + (isUrgent ? 0.16 : 0.07));
+          osc.connect(gain);
+          gain.connect(audioCtx.destination);
+          osc.start(now);
+          osc.stop(now + (isUrgent ? 0.17 : 0.08));
         }
       }
 
@@ -1012,18 +995,18 @@
           if (typeof DeviceOrientationEvent !== 'undefined' && typeof DeviceOrientationEvent.requestPermission === 'function') {
             const res = await DeviceOrientationEvent.requestPermission();
             if (res === 'granted') {
-              attachSensorListenersOnce();
-              gyroStatusEl.textContent = 'Sensor: Permission granted, reading…';
-              showToast('Gyroscope enabled!');
-            } else {
-              gyroStatusEl.textContent = 'Sensor: Denied (use Touch/Mouse)';
-            }
-          } else {
-            attachSensorListenersOnce();
-            gyroStatusEl.textContent = 'Sensor: Listening…';
-          }
-        } catch (err) {
-          gyroStatusEl.textContent = 'Sensor: Touch/Mouse fallback';
+      function readCurrentPhaseAloud() {
+        ensureAudio();
+        if (state.scenePhase === 'COUNTDOWN') {
+          speakMilitary(`${state.countdownRemaining} seconds to prepare. Insert your phone into your VR headset, recruit.`);
+        } else if (state.scenePhase === 'RECRUITMENT') {
+          speakMilitary('Attention, recruit. We have a special assignment for you this Christmas. Look around in 360 degrees. Initializing tactical shooting range.');
+        } else if (state.scenePhase === 'MISSION') {
+          speakMilitary('Training range active. Aim at all five family squad targets. Hold your gaze for one point five seconds, or tap the screen to fire. Every button can also be activated by gazing at it.');
+        } else if (state.scenePhase === 'INVITATION') {
+          speakMilitary(getFullInvitationSpeech());
+        } else {
+          speakMilitary('Top secret Christmas operation. Gaze at Start Mission for one point five seconds, or tap to begin in double-screen VR.');
         }
       }
 
@@ -1071,8 +1054,62 @@
       });
 
       // =========================================================================
-      // 8. STORYLINE PHASES, BRIEFING & INVITATION HUD
+      // 8. STORYLINE PHASES, COUNTDOWN, BRIEFING & INVITATION HUD
       // =========================================================================
+      let countdownTimer = null;
+
+      function clearCountdown() {
+        if (countdownTimer) {
+          clearInterval(countdownTimer);
+          countdownTimer = null;
+        }
+        countdownSlots.forEach(slot => {
+          slot.innerHTML = '';
+          slot.classList.add('hidden');
+        });
+      }
+
+      function renderCountdownHTML(num) {
+        const isFinal = num <= 5 && num > 0;
+        const display = num > 0 ? num : 'GO!';
+        const html = `
+          <div class="holo-card text-center">
+            <div class="text-[10px] font-mono-tech text-yellow-400 tracking-widest mb-1">PREPARATION TIME</div>
+            <div class="font-mono-tech font-extrabold leading-none my-1 ${isFinal ? 'text-red-400' : num === 0 ? 'text-emerald-400' : 'text-yellow-300'}" style="font-size: clamp(2.8rem, 11vw, 5.2rem);">
+              ${display}
+            </div>
+            <p class="text-[11px] sm:text-xs text-slate-200 mb-3">
+              Insert your phone into your VR headset and get ready, recruit.
+            </p>
+            <button data-gaze-action="skip-countdown" class="gaze-btn px-4 py-2 rounded-lg bg-slate-800 hover:bg-slate-700 border border-yellow-500/60 text-yellow-300 font-bold text-[11px] tracking-wider cursor-pointer">
+              <span class="gaze-fill"></span><span class="relative z-10">SKIP ▸</span>
+            </button>
+          </div>`;
+        countdownSlots.forEach(slot => {
+          slot.innerHTML = html;
+          slot.classList.remove('hidden');
+          slot.querySelectorAll('[data-gaze-action]').forEach(el => {
+            el.addEventListener('click', (e) => {
+              e.stopPropagation();
+              executeAction(el.dataset.gazeAction);
+            });
+          });
+        });
+      }
+
+      function beginRecruitmentScene() {
+        clearCountdown();
+        state.scenePhase = 'RECRUITMENT';
+        setBriefingVisible(true);
+        speakMilitary('Attention, recruit. We have a special assignment for you this Christmas. Look around in 360 degrees.');
+        showToast('SCENE 1: Look around in 360°');
+
+        clearTimeout(window.__missionTimer);
+        window.__missionTimer = setTimeout(() => {
+          if (state.scenePhase === 'RECRUITMENT') enterScene2Mission();
+        }, 6500);
+      }
+
       function setBriefingVisible(visible) {
         const html = `
           <div class="holo-card text-center">
@@ -1171,8 +1208,11 @@
           }
         } catch (e) { /* Ignore */ }
 
+        clearTimeout(window.__missionTimer);
+        clearCountdown();
         startScreen.classList.add('hidden');
         invitationSlots.forEach(s => { s.classList.add('hidden'); s.innerHTML = ''; });
+        setBriefingVisible(false);
         hudStatus.classList.add('hidden');
         btnSkip.classList.add('hidden');
         btnReadAloud.classList.remove('hidden');
@@ -1180,15 +1220,33 @@
         resetTargets();
         state.missionTransition = 0;
         militaryGroup.position.y = -4.5;
-        state.scenePhase = 'RECRUITMENT';
-        setBriefingVisible(true);
-        speakMilitary('Attention, recruit. We have a special assignment for you this Christmas. Look around in 360 degrees.');
-        showToast('SBS VR Mode ACTIVE • Gaze or tap to activate');
 
-        clearTimeout(window.__missionTimer);
-        window.__missionTimer = setTimeout(() => {
-          if (state.scenePhase === 'RECRUITMENT') enterScene2Mission();
-        }, 6500);
+        // 20-second preparation countdown before Scene 1
+        state.scenePhase = 'COUNTDOWN';
+        state.countdownRemaining = 20;
+        renderCountdownHTML(state.countdownRemaining);
+        playCountdownTick(false, false);
+        speakMilitary('Twenty seconds to prepare. Insert your phone into your VR headset, recruit.');
+        showToast('Preparation countdown: 20s');
+
+        countdownTimer = setInterval(() => {
+          state.countdownRemaining--;
+          if (state.countdownRemaining > 0) {
+            renderCountdownHTML(state.countdownRemaining);
+            playCountdownTick(state.countdownRemaining <= 3, false);
+            if (state.countdownRemaining === 5) {
+              speakMilitary('Five, four, three, two, one... Mission start!');
+            }
+          } else {
+            renderCountdownHTML(0);
+            playCountdownTick(false, true);
+            clearInterval(countdownTimer);
+            countdownTimer = null;
+            setTimeout(() => {
+              if (state.scenePhase === 'COUNTDOWN') beginRecruitmentScene();
+            }, 650);
+          }
+        }, 1000);
       }
 
       function fireWeapon() {
@@ -1227,6 +1285,9 @@
           case 'replay':
             settingsDrawer.classList.add('hidden');
             startMission();
+            break;
+          case 'skip-countdown':
+            if (state.scenePhase === 'COUNTDOWN') beginRecruitmentScene();
             break;
           case 'skip':
             enterScene3Invitation();
